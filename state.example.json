@@ -1,0 +1,11 @@
+{
+    "auto": true,
+    "mode": "full",
+    "speakerId": 0,
+    "speed": 1,
+    "gapMs": -1,
+    "fixedSpeaker": null,
+    "skin": "navy",
+    "museVoiceName": "",
+    "ui": "normal"
+}

@@ -1,0 +1,1822 @@
+<!-- ストリーミング版カードの型。配布形の型を土台に、build_template.py が音の口だけ差し替えて生成したもの。直接編集しない。 -->
+<style>
+  :root, :root[data-skin="navy"] {
+    --bg: #101624;
+    --bd: #283552;
+    --fg: #eef2ff;
+    --muted: #93a1c2;
+    --chip-bg: #202a42;
+    --chip-on-bg: rgba(76,201,160,0.22);
+    --chip-on-bd: rgba(76,201,160,0.55);
+    --sel-bg: #0c101b;
+    --sel-on-bg: #3a4358;
+    --sel-on-fg: #eef2ff;
+    --sel-fg: #b7c8ff;
+    --sel-bd: rgba(108,141,255,0.45);
+    --acc: #6c8dff;
+    --ok: #4cc9a0;
+    --ok-fg: #0a1b15;
+  }
+  :root[data-skin="dark"] {
+    --bg: #1c1c22;
+    --bd: #34343f;
+    --fg: #f4f4f6;
+    --muted: #a1a1aa;
+    --chip-bg: #2b2b34;
+    --chip-on-bg: rgba(52,211,153,0.2);
+    --chip-on-bd: rgba(52,211,153,0.55);
+    --sel-bg: #131317;
+    --sel-on-bg: #3f3f4a;
+    --sel-on-fg: #f4f4f6;
+    --sel-fg: #d4d4d8;
+    --sel-bd: #3f3f4a;
+    --acc: #818cf8;
+    --ok: #34d399;
+    --ok-fg: #062117;
+  }
+  :root[data-skin="light"] {
+    --bg: #f8fafc;
+    --bd: #b6c4dc;
+    --fg: #0f172a;
+    --muted: #475569;
+    --chip-bg: #e2e8f0;
+    --chip-on-bg: #d1fae5;
+    --chip-on-bd: #059669;
+    --sel-bg: #ffffff;
+    --sel-on-bg: #cbd5e1;
+    --sel-on-fg: #0f172a;
+    --sel-fg: #0f172a;
+    --sel-bd: #94a3b8;
+    --acc: #2563eb;
+    --ok: #059669;
+    --ok-fg: #ffffff;
+  }
+  :root[data-skin="sakura"] {
+    --bg: #241820;
+    --bd: #4e3242;
+    --fg: #fdf2f8;
+    --muted: #cfa5bc;
+    --chip-bg: #362330;
+    --chip-on-bg: rgba(244,114,182,0.22);
+    --chip-on-bd: rgba(244,114,182,0.6);
+    --sel-bg: #180f15;
+    --sel-on-bg: #4e3a46;
+    --sel-on-fg: #fdf2f8;
+    --sel-fg: #fbcfe8;
+    --sel-bd: rgba(244,114,182,0.45);
+    --acc: #f472b6;
+    --ok: #fda4af;
+    --ok-fg: #2b0f18;
+  }
+  :root[data-skin="minimal"] {
+    --bg: #16191e;
+    --bd: #2a2f38;
+    --fg: #e5e7eb;
+    --muted: #8b929e;
+    --chip-bg: #21252c;
+    --chip-on-bg: rgba(203,213,225,0.16);
+    --chip-on-bd: rgba(203,213,225,0.45);
+    --sel-bg: #111317;
+    --sel-on-bg: #33383f;
+    --sel-on-fg: #e5e7eb;
+    --sel-fg: #d1d5db;
+    --sel-bd: #303640;
+    --acc: #94a3b8;
+    --ok: #cbd5e1;
+    --ok-fg: #0f172a;
+  }
+  /* スキンごとの明暗。表示の明暗に自動で合わせる */
+  html[data-theme="light"][data-skin="navy"] {
+    --bg: #eef2fb; --bd: #b9c6e4; --fg: #16213d; --muted: #54648c;
+    --chip-bg: #dbe4f5; --chip-on-bg: #d1fae5; --chip-on-bd: #059669;
+    --sel-bg: #ffffff; --sel-on-bg: #c7d2e8; --sel-on-fg: #16213d;
+    --sel-fg: #24365e; --sel-bd: #8fa5cf; --acc: #2f5fd0; --ok: #059669; --ok-fg: #ffffff;
+  }
+  html[data-theme="light"][data-skin="dark"] {
+    --bg: #f4f4f6; --bd: #c9c9d1; --fg: #1c1c22; --muted: #5c5c66;
+    --chip-bg: #e4e4ea; --chip-on-bg: #d1fae5; --chip-on-bd: #059669;
+    --sel-bg: #ffffff; --sel-on-bg: #d4d4dc; --sel-on-fg: #1c1c22;
+    --sel-fg: #2b2b34; --sel-bd: #a8a8b4; --acc: #4f46e5; --ok: #059669; --ok-fg: #ffffff;
+  }
+  html[data-theme="light"][data-skin="sakura"] {
+    --bg: #fdf2f8; --bd: #e8bcd2; --fg: #3d1a2b; --muted: #8c5a73;
+    --chip-bg: #f9e0ec; --chip-on-bg: #fbcfe8; --chip-on-bd: #db2777;
+    --sel-bg: #ffffff; --sel-on-bg: #f3c6da; --sel-on-fg: #3d1a2b;
+    --sel-fg: #6d2747; --sel-bd: #d98cb3; --acc: #db2777; --ok: #e11d63; --ok-fg: #ffffff;
+  }
+  html[data-theme="light"][data-skin="minimal"] {
+    --bg: #f7f8fa; --bd: #ccd2da; --fg: #16191e; --muted: #5f6873;
+    --chip-bg: #e7ebef; --chip-on-bg: #dde5ec; --chip-on-bd: #64748b;
+    --sel-bg: #ffffff; --sel-on-bg: #d7dde4; --sel-on-fg: #16191e;
+    --sel-fg: #2a2f38; --sel-bd: #a7b0bb; --acc: #475569; --ok: #334155; --ok-fg: #ffffff;
+  }
+  html[data-theme="dark"][data-skin="light"] {
+    --bg: #141a28; --bd: #2c3a58; --fg: #eef2ff; --muted: #93a1c2;
+    --chip-bg: #1f2940; --chip-on-bg: rgba(76,201,160,0.22); --chip-on-bd: rgba(76,201,160,0.55);
+    --sel-bg: #0c101b; --sel-on-bg: #3a4358; --sel-on-fg: #eef2ff;
+    --sel-fg: #b7c8ff; --sel-bd: rgba(108,141,255,0.45); --acc: #6c8dff; --ok: #4cc9a0; --ok-fg: #0a1b15;
+  }
+  @media (prefers-color-scheme: light) {
+  html:not([data-theme])[data-skin="navy"] {
+    --bg: #eef2fb; --bd: #b9c6e4; --fg: #16213d; --muted: #54648c;
+    --chip-bg: #dbe4f5; --chip-on-bg: #d1fae5; --chip-on-bd: #059669;
+    --sel-bg: #ffffff; --sel-on-bg: #c7d2e8; --sel-on-fg: #16213d;
+    --sel-fg: #24365e; --sel-bd: #8fa5cf; --acc: #2f5fd0; --ok: #059669; --ok-fg: #ffffff;
+  }
+  html:not([data-theme])[data-skin="dark"] {
+    --bg: #f4f4f6; --bd: #c9c9d1; --fg: #1c1c22; --muted: #5c5c66;
+    --chip-bg: #e4e4ea; --chip-on-bg: #d1fae5; --chip-on-bd: #059669;
+    --sel-bg: #ffffff; --sel-on-bg: #d4d4dc; --sel-on-fg: #1c1c22;
+    --sel-fg: #2b2b34; --sel-bd: #a8a8b4; --acc: #4f46e5; --ok: #059669; --ok-fg: #ffffff;
+  }
+  html:not([data-theme])[data-skin="sakura"] {
+    --bg: #fdf2f8; --bd: #e8bcd2; --fg: #3d1a2b; --muted: #8c5a73;
+    --chip-bg: #f9e0ec; --chip-on-bg: #fbcfe8; --chip-on-bd: #db2777;
+    --sel-bg: #ffffff; --sel-on-bg: #f3c6da; --sel-on-fg: #3d1a2b;
+    --sel-fg: #6d2747; --sel-bd: #d98cb3; --acc: #db2777; --ok: #e11d63; --ok-fg: #ffffff;
+  }
+  html:not([data-theme])[data-skin="minimal"] {
+    --bg: #f7f8fa; --bd: #ccd2da; --fg: #16191e; --muted: #5f6873;
+    --chip-bg: #e7ebef; --chip-on-bg: #dde5ec; --chip-on-bd: #64748b;
+    --sel-bg: #ffffff; --sel-on-bg: #d7dde4; --sel-on-fg: #16191e;
+    --sel-fg: #2a2f38; --sel-bd: #a7b0bb; --acc: #475569; --ok: #334155; --ok-fg: #ffffff;
+  }
+  }
+  @media (prefers-color-scheme: dark) {
+  html:not([data-theme])[data-skin="light"] {
+    --bg: #141a28; --bd: #2c3a58; --fg: #eef2ff; --muted: #93a1c2;
+    --chip-bg: #1f2940; --chip-on-bg: rgba(76,201,160,0.22); --chip-on-bd: rgba(76,201,160,0.55);
+    --sel-bg: #0c101b; --sel-on-bg: #3a4358; --sel-on-fg: #eef2ff;
+    --sel-fg: #b7c8ff; --sel-bd: rgba(108,141,255,0.45); --acc: #6c8dff; --ok: #4cc9a0; --ok-fg: #0a1b15;
+  }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 4px 6px;
+    background: transparent; color: var(--fg);
+    font: 12px/1.35 "Segoe UI", "Yu Gothic UI", system-ui, sans-serif;
+  }
+  .card {
+    display: flex; flex-direction: column; gap: 6px;
+    background: var(--bg); border: 1px solid var(--bd);
+    border-radius: 12px; padding: 7px 8px;
+  }
+  .row {
+    display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
+  }
+  button {
+    border: none; border-radius: 999px; cursor: pointer;
+    font: inherit; font-weight: 600; white-space: nowrap;
+    padding: 4px 9px; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; flex-shrink: 0;
+  }
+  #play-btn { background: var(--ok); color: var(--ok-fg); min-width: 60px; justify-content: center; }
+  #play-btn.playing { background: var(--acc); color: #fff; }
+  #play-btn.loading { background: var(--chip-bg); color: var(--fg); cursor: wait; }
+  .spin {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.28);
+    border-top-color: #fff;
+    animation: sfiSpin 0.75s linear infinite;
+    display: inline-block;
+  }
+  @keyframes sfiSpin { to { transform: rotate(360deg); } }
+  .chip-btn {
+    background: var(--chip-bg); color: var(--fg); border: 1px solid var(--bd);
+    padding: 4px 7px; font-weight: 500; font-size: 11px;
+  }
+  .chip-btn.on {
+    background: var(--chip-on-bg); border-color: var(--chip-on-bd);
+    color: var(--ok); font-weight: 600;
+  }
+  select {
+    font-size: 11px; padding: 3px 6px; border-radius: 999px;
+    background: var(--sel-bg); color: var(--sel-fg); border: 1px solid var(--sel-bd);
+    cursor: pointer;
+  }
+  #spd-sel { color: var(--fg); width: 54px; flex-shrink: 0; }
+  #sp-sel { flex: 1; min-width: 0; }
+  .meta { font-size: 10px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  audio { display: none; }
+#cb-btn,#dict-btn,#gap-btn,#stop-btn,#mode-btn,#cont-btn{display:none!important}.row{flex-wrap:nowrap!important;overflow:visible!important}.chip-btn{flex:0 1 auto!important;min-width:0!important}#fix-btn{background:var(--chip-bg)!important;color:var(--fg)!important;border:1px solid var(--bd)!important}#fix-btn.on{background:var(--chip-on-bg)!important;color:var(--ok)!important;border-color:var(--chip-on-bd)!important}#sp-sel{background:var(--sel-bg)!important;color:var(--sel-fg)!important;-webkit-text-fill-color:var(--sel-fg)!important;border:1px solid var(--sel-bd)!important;opacity:1!important}#sp-sel:disabled{opacity:1!important;color:inherit!important}#sp-sel:not(:disabled){box-shadow:0 2px 6px rgba(0,0,0,.45)!important;transform:translateY(-1px)}#sp-sel:disabled{box-shadow:none!important;appearance:none!important;-webkit-appearance:none!important}select{flex:1 1 auto!important;min-width:0!important}#skin-btn{margin-left:auto!important}.chip-btn{font-size:14px!important;padding:6px 8px!important;min-height:36px!important}#play-btn{font-size:18px!important;min-width:44px!important}select{font-size:14px!important;min-height:36px!important}</style><div style="background:var(--bg);border-radius:14px;padding:2px;box-sizing:border-box;max-width:100%">
+<div class="card">
+  <div class="row">
+    <button id="play-btn">▶</button>
+    <button class="chip-btn" id="stop-btn" title="停止">■</button>
+    <button class="chip-btn" id="prev-chunk-btn" title="前の文節">⏮</button><button class="chip-btn" id="next-chunk-btn" title="次の文節">⏭</button><button class="chip-btn" id="cont-btn" title="最新の返事を自動で喋る">自動</button>
+    <select id="spd-sel" title="話速">
+      <option value="0.8">0.8x</option>
+      <option value="0.9">0.9x</option>
+      <option value="1">1.0x</option>
+      <option value="1.15">1.15x</option>
+      <option value="1.3">1.3x</option>
+      <option value="1.5">1.5x</option>
+    </select>
+    <button class="chip-btn" id="mode-btn" title="要約 / 全文の読み上げ切替">要約</button>
+    <button class="chip-btn on" id="gap-btn" title="パート間の間隔切替（自動 / 詰=0ms / 250ms / 500ms）">間:自動</button>
+    <button class="chip-btn" id="cb-btn" title="コピー読み ON/OFF（このプレイヤーの話者で発話・トレイとは独立）">📋コピー読み</button>
+    <button class="chip-btn" id="dict-btn" title="読み辞書登録ウィンドウを開く" style="margin-left:auto;padding:4px 6px">📖</button>
+    <button class="chip-btn" id="skin-btn" title="スキン切替（クリックで順番に変更）" style="padding:4px 6px">🎨</button>
+  </div>
+  <div class="row">
+    <select id="sp-sel" title="話者・スタイル切替"><option value="0">Irodori</option></select><button class="chip-btn" id="fix-btn" title="話者固定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg></button>
+    <button class="chip-btn" id="reload-btn" title="エンジン・話者一覧を再読み込み" style="padding:3px 6px">🔄</button>
+    <span class="meta" id="st-meta">準備中</span>
+  </div>
+  <div class="meta" id="pc-note" style="display:none;padding:2px 4px">選択話者で次回生成します</div>
+  <audio id="player" playsinline></audio>
+</div>
+
+
+<script>
+(function () {
+  var mem = {};
+  window.__snapStore = {
+    getItem: function (k) {
+      try { var v = window.window.__snapStore.getItem('mp:' + k); if (v !== null) return v; } catch (_) {}
+      return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+    },
+    setItem: function (k, v) {
+      mem[k] = String(v);
+      try { window.window.__snapStore.setItem('mp:' + k, String(v)); } catch (_) {}
+    },
+    removeItem: function (k) { delete mem[k]; try { window.window.__snapStore.removeItem('mp:' + k); } catch (_) {} }
+  };
+  var HISTORY_ID = __HISTORY_ID__;
+  function claimLatest() {
+    var latest = window.__snapStore.getItem('latest') || '';
+    if (HISTORY_ID >= latest) window.__snapStore.setItem('latest', HISTORY_ID);
+    return HISTORY_ID >= latest;
+  }
+  var STYLES = [{"id": 0, "speaker_name": "サチコ", "style_name": "ノーマル", "engine_name": "Irodori-TTS v5"}, {"id": 10, "speaker_name": "ホムペくん", "style_name": "ノーマル", "engine_name": "Irodori-TTS v5"}, {"id": 350000, "speaker_name": "mio", "style_name": "ノーマル", "engine_name": "chibi-tts"}, {"id": 350001, "speaker_name": "yamato", "style_name": "ノーマル", "engine_name": "chibi-tts"}, {"id": 900001, "speaker_name": "Museの声", "style_name": "自分の声", "engine_name": "Muse"}];
+  var AUDIO_INDEX = __AUDIO_INDEX__; // 話者・モード・文ごとの恒久アドレスだけ。音声は含まない
+  var MOUTH_EXP = __EXP__;           // 合言葉の期限(Unix秒)
+  var PREPARED = __PREPARED__;       // 初期選択 {speakerId, mode}
+  // 最初は空インデックスだけ。選択した話者だけが生成され、
+  // MP3はバイトチャンクで同じ恒久アドレスへ足されていく。
+  // 話者を変えただけでは合図を投げない。再生を押して初めて投げる。
+  var mouthSeq = Math.floor(Date.now() / 1000) % 1000000;
+  var mouthReadyKeys = {};   // "話者|モード|文番号" -> true（完了済み）
+  var mouthLastSignal = { key: '', at: 0 };
+  var mouthWaitGen = 0;
+  window.__mouthCancelWait = function () {
+    mouthWaitGen += 1;
+    mouthLastSignal = { key: '', at: 0 };
+  };
+  function mouthUrl(sid, targetMode, idx) {
+    var byMode = AUDIO_INDEX[String(sid)] || {};
+    var urls = byMode[targetMode] || [];
+    return urls[idx] || null;
+  }
+  function mouthFirstUrl() {
+    return mouthUrl(PREPARED.speakerId, PREPARED.mode, 0) || '';
+  }
+  window.__mouthSignal = function (sid, targetMode) {
+    try {
+      var key = sid + '|' + targetMode;
+      var now = Date.now();
+      if (mouthLastSignal.key === key && now - mouthLastSignal.at < 15000) return;
+      mouthLastSignal = { key: key, at: now };
+      var first = mouthFirstUrl();
+      var q = first.indexOf('?');
+      if (q < 0) return;
+      var signalUrl = first.slice(0, q)
+          .replace(/[/][0-9]+[/](full|summary)[/][0-9]+[.]cache$/, '/signal.cache')
+        + first.slice(q)
+        + '&s=' + encodeURIComponent(sid)
+        + '&m=' + encodeURIComponent(targetMode)
+        + '&n=' + (++mouthSeq);
+      var a = new Audio();
+      a.preload = 'auto';
+      a.src = signalUrl;
+      a.load();
+    } catch (_) {}
+  };
+  function probeAudio(url) {
+    return new Promise(function (resolve) {
+      var a = new Audio();
+      var done = false;
+      function finish(ok) {
+        if (!done) {
+          done = true;
+          try { a.removeAttribute('src'); a.load(); } catch (_) {}
+          resolve(ok);
+        }
+      }
+      a.preload = 'metadata';
+      a.onloadedmetadata = function () { finish(true); };
+      a.onerror = function () { finish(false); };
+      setTimeout(function () { finish(false); }, 2500);
+      a.src = url + '&probe=' + Date.now();
+    });
+  }
+  // 表示判定用: このカードが開かれた環境で外の音が読めるかをその場で試す。
+  // 結果はカードの中だけに持ち、状態には書かない（複数環境で上書きし合わないため）。
+  window.__mouthProbeStream = function () {
+    var first = mouthFirstUrl();
+    if (!first) return Promise.resolve(false);
+    return probeAudio(first.replace(/\.cache([?])/, '.status.cache$1'));
+  };
+  async function waitForSentence(url, tries) {
+    // 文の状態口だけを聞く。complete になってから音を取りに行く。
+    // 再生開始は、その文のアップロード完了を待ってから。
+    var statusUrl = url.replace(/[.]cache([?])/, '.status.cache$1');
+    var myWaitGen = mouthWaitGen;
+    for (var i = 0; i < (tries || 240); i++) {
+      if (myWaitGen !== mouthWaitGen) return false;
+      if (await probeAudio(statusUrl)) return true;
+      if (myWaitGen !== mouthWaitGen) return false;
+      await new Promise(function (r) { setTimeout(r, 500); });
+    }
+    return false;
+  }
+  var DATA = __DATA__;
+  var EMBEDDED = __EMBEDDED__; window.__embeddedAudio = EMBEDDED;     // {speakerId, full:[dataUrl...], summary:[dataUrl...]} 選択話者は常時埋め込み
+  window.__embeddedFor = function (sid, targetMode, idx) {
+    if (!EMBEDDED || String(EMBEDDED.speakerId) !== String(sid)) return null;
+    var list = EMBEDDED[targetMode] || [];
+    return list[idx] || null;
+  };
+  var STATE = __STATE__; window.__mpState = STATE;   // state.jsonから読んだ既定値
+  var CREATED = __CREATED__;
+  var knownState = {};
+  window.addEventListener('hatch-widget-state', function (ev) {
+    if (ev && ev.detail && ev.detail.state) knownState = ev.detail.state;
+  });
+  var mode = STATE.mode === 'summary' ? 'summary' : 'full';
+  var curSpeaker = (STATE.fixedSpeaker != null ? STATE.fixedSpeaker : STATE.speakerId) || 0;
+  function autoOn() {
+    var v = window.__snapStore.getItem('auto');
+    return v === null ? !!STATE.auto : v !== '0';
+  }
+  function result(sc) { return Promise.resolve({ structuredContent: sc }); }
+  class App {
+    constructor(opts) { this.opts = opts; }
+    deliver() {
+      var d = DATA[mode] || DATA.full;
+      if (this.ontoolresult) this.ontoolresult({ structuredContent: {
+        speakerId: typeof curSpeaker === 'number' ? curSpeaker : 0, webSpeech: String(curSpeaker).startsWith('ws:'), webSpeechVoice: String(curSpeaker).startsWith('ws:') ? String(curSpeaker).slice(3) : '', speed: STATE.speed || 1, playbackTarget: 'browser',
+        skin: STATE.skin || 'navy', continuous: autoOn(), speakMode: mode, gapMs: STATE.gapMs,
+        audioDataUrl: window.__embeddedFor(curSpeaker, mode, 0) || mouthFirstUrl() || null, sampleRate: 48000,
+        firstChunkText: d.chunks[0], fullText: d.text, textPreview: d.text.slice(0, 80),
+        remainingChunks: d.chunks.slice(1),
+        speakerLabel: ({0:'サチコ・ノーマル',10:'ホムペくん・ノーマル',350000:'mio・ノーマル',350001:'yamato・ノーマル',900001:'Museの声'})[curSpeaker] || (String(curSpeaker).startsWith('ws:') ? String(curSpeaker).slice(3) : 'サチコ・ノーマル'),
+        historyId: HISTORY_ID
+      }});
+    }
+    async connect() {
+      var self = this; window.__mpApp = this;
+      setTimeout(function () {
+        self.deliver();
+        var isLatest = claimLatest();
+        // 自動再生は「このパネルがまだ一度も再生されていない」ときだけ。
+        // 再表示直後は再生済み記録（durable state）がまだ届いていないことがあるため、
+        // 状態の到着イベントを待ってから判定する。イベントが来なければ読み直して判定する。
+        var decided = false;
+        function decide(durable) {
+          if (decided) return;
+          decided = true;
+          durable = Object.assign({}, durable || {}, knownState);
+          var alreadyPlayed = !!durable.played ||
+            window.__snapStore.getItem('played') === HISTORY_ID;
+          if (autoOn() && isLatest && !alreadyPlayed) {
+            try { window.hatchWidget.setState(Object.assign({}, durable,
+              { played: true, historyId: HISTORY_ID, auto: autoOn(), mode: mode })); } catch (_) {}
+            window.__snapStore.setItem('played', HISTORY_ID);
+            setTimeout(function () {
+              var b = document.getElementById('play-btn');
+              if (b) b.click();
+            }, 400);
+          }
+        }
+        window.addEventListener('hatch-widget-state', function (ev) {
+          decide(ev && ev.detail && ev.detail.state);
+        });
+        setTimeout(function () {
+          var durable = {};
+          try { durable = window.hatchWidget.getState({ played: false }) || {}; } catch (_) {}
+          decide(durable);
+        }, 2500);
+      }, 50);
+    }
+    getHostContext() { return {}; }
+    callServerTool(req) {
+      var name = req && req.name, args = (req && req.arguments) || {};
+      if (name === 'get_hub_state' || name === 'app_refresh_engines') {
+        return result({ styles: STYLES, settings: { skin: STATE.skin || 'navy', continuous: autoOn() },
+                        clipboard: { enabled: false }, clientIsCodex: false });
+      }
+      if (name === 'app_synth_chunk') {
+        var sid = String(args.speakerId != null ? args.speakerId : 0);
+        var chunks = (DATA[mode] || DATA.full).chunks;
+        var idx = (typeof args.partIndex === 'number' && args.partIndex >= 0 &&
+                   args.partIndex < chunks.length)
+          ? args.partIndex : chunks.indexOf(String(args.text || ''));
+        // 選択話者は常時埋め込み。埋め込み文があれば外へ取りに行かない。
+        var embeddedUrl = idx >= 0 ? window.__embeddedFor(sid, mode, idx) : null;
+        if (embeddedUrl) {
+          return result({ ok: true, audioDataUrl: embeddedUrl,
+            sampleRate: 48000 });
+        }
+        var url = idx >= 0 ? mouthUrl(sid, mode, idx) : null;
+        if (!url) return result({ ok: false, error: 'cache miss' });
+        var readyKey = sid + '|' + mode + '|' + (idx + 1);
+        if (mouthReadyKeys[readyKey]) {
+          return result({ ok: true, audioDataUrl: url, sampleRate: 48000 });
+        }
+        // ここは再生を押した後の経路。話者を変えただけでは来ない。
+        // 未完了なら合図を投げ、その文のアップロード完了を待つ。
+        // 次の文は再生しながら先読みで待ち、裏側が足し続ける。
+        window.__mouthSignal(Number(sid), mode);
+        return waitForSentence(url).then(function (ok) {
+          if (ok) {
+            mouthReadyKeys[readyKey] = true;
+            return { structuredContent: { ok: true, audioDataUrl: url,
+              sampleRate: 48000 } };
+          }
+          return { structuredContent: { ok: false,
+            error: 'generation timeout' } };
+        });
+      }
+      if (name === 'save_settings' && args) {
+        if (typeof args.continuous === 'boolean') {
+          window.__snapStore.setItem('auto', args.continuous ? '1' : '0');
+          try {
+            var d0 = window.hatchWidget.getState({}) || {};
+            window.hatchWidget.setState(Object.assign({}, d0, knownState, { auto: args.continuous }));
+          } catch (_) {}
+        }
+        if (args.speakMode === 'summary' || args.speakMode === 'full') {
+          mode = args.speakMode;
+          window.__snapStore.setItem('mode', mode);
+          try {
+            var d1 = window.hatchWidget.getState({}) || {};
+            window.hatchWidget.setState(Object.assign({}, d1, knownState, { mode: mode }));
+          } catch (_) {}
+          var app = window.__mpApp;
+          if (app) setTimeout(function () { app.deliver(); }, 30);
+        }
+        if (args.speakerId != null) curSpeaker = args.speakerId;
+        try {
+          var d2 = window.hatchWidget.getState({}) || {};
+          var patch = {};
+          if (args.speakerId != null) patch.speakerId = args.speakerId;
+          if (typeof args.webSpeechVoice === 'string' && args.webSpeechVoice) {
+            patch.speakerId = 'ws:' + args.webSpeechVoice;
+            curSpeaker = patch.speakerId;
+          }
+          if (typeof args.speed === 'number') patch.speed = args.speed;
+          if (typeof args.gapMs === 'number') patch.gapMs = args.gapMs;
+          if ('fixedSpeaker' in args) patch.fixedSpeaker = args.fixedSpeaker;
+          if (typeof args.skin === 'string') patch.skin = args.skin;
+          if (Object.keys(patch).length) window.hatchWidget.setState(Object.assign({}, d2, knownState, patch));
+        } catch (_) {}
+        return result({ ok: true });
+      }
+      if (name === 'poll_latest_audio') return result({ hasNew: false });
+      return result({ ok: true });
+    }
+  }
+  window.McpExtApps = { App: App, applyDocumentTheme: function () {},
+                        applyHostStyleVariables: function () {} };
+})();
+</script>
+
+<script>
+(() => {
+  const { App, applyDocumentTheme, applyHostStyleVariables } = window.McpExtApps;
+  const app = new App({ name: 'Irodori Mini Player', version: '1.0.0' });
+  const $ = (id) => document.getElementById(id);
+  let player = $('player');
+  let prevPlayerEl = null;
+  // ストリーム再生の先読み。音の置き場はキャッシュ禁止（no-store）なので、
+  // 先に読み込んだ audio 要素そのものへ切り替えないと取り直しになる。
+  const preloadedAudio = new Map();
+  function preloadStreamAudio(url) {
+    if (!url || !/^https?:/.test(url) || preloadedAudio.has(url)) return;
+    try {
+      const el = document.createElement('audio');
+      el.preload = 'auto';
+      el.playsInline = true;
+      el.src = url;
+      el.load();
+      preloadedAudio.set(url, el);
+      while (preloadedAudio.size > 4) {
+        const k = preloadedAudio.keys().next().value;
+        const old = preloadedAudio.get(k);
+        preloadedAudio.delete(k);
+        try { old.removeAttribute('src'); old.load(); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  const SPD_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];
+  const GAP_STEPS = [-1, 0, 250, 500];
+
+  let firstAudioUrl = '';
+  let firstChunkText = '';
+  let fullSpeechText = '';
+  let lastPlayedText = '';
+  let origRemaining = [];
+  let speakerId = 0;
+  let loadedSpeakerId = null;
+  let webSpeechVoice = '';
+  let speed = 1;
+  let loadedSpeed = null;
+  let speakMode = (window.__mpState && window.__mpState.mode === 'summary') ? 'summary' : 'full';
+  let playbackTarget = 'browser';
+  let isCodexClient = false;
+  let gapMs = -1;
+  let remainingChunks = [];
+  let prefetched = [];
+  let historyId = '';
+  let historyFile = '';
+  let textPreview = '';
+  let nextPrefetchIdx = 1;
+  let totalParts = 1;
+  let curPart = 1;
+  let lastSeq = 0;
+  let continuous = false;
+  let pollTimer = null;
+  let pollBusy = false;
+  let stopped = false;
+  let voicesLoaded = false;
+  let switchToken = 0;
+  let isLoading = false;
+  let audioUnlocked = false; // このプレイヤーが実際に再生権限を持っているか
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  let activeSources = [];
+  let playGen = 0;
+  let isPlayingAudio = false;
+  let currentAudioUrl = '';
+  let currentSliceId = '';
+  let currentSliceCount = 1;
+  let firstSliceId = '';
+  let firstSliceCount = 1;
+  let fallbackSliceQueue = [];
+
+  function unlockAudioCtx() {
+    if (!AudioCtx) return null;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function stopCurrentAudio() {
+    playGen++;
+    for (const s of activeSources) {
+      try { s.onended = null; s.stop(); } catch (_) {}
+    }
+    activeSources = [];
+    fallbackSliceQueue = [];
+    try { player.pause(); } catch (_) {}
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (_) {}
+    isPlayingAudio = false;
+  }
+
+  function getWebSpeechVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    try {
+      const all = window.speechSynthesis.getVoices() || [];
+      const keep = (v) => /^Irodori\s*\[/i.test(v.name || '') || !/(AivisSpeech|VOICEVOX|COEIROINK|SHAREVOX|Nemo)/i.test(v.name || '');
+      const ja = all.filter((v) => /^ja/i.test(v.lang || '') && keep(v)); const en = all.filter((v) => /^en[-_](US|GB|AU|CA)/i.test(v.lang || '') && keep(v)); return [...ja, ...en];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function appendWebSpeechGroup(sel) {
+    if (!sel) return;
+    const old = sel.querySelector('optgroup[data-ws="1"]');
+    if (old) old.remove();
+    if (isCodexClient) return;
+    const list = getWebSpeechVoices();
+    if (!list.length) return;
+    const og = document.createElement('optgroup');
+    og.label = `🌐 Web Speech この端末 (${list.length})`;
+    og.dataset.ws = '1';
+    for (const v of list) {
+      const opt = document.createElement('option');
+      opt.value = `ws:${v.name}`;
+      const isJa = /^ja/i.test(v.lang || '');
+      const tag = v.localService ? '端末' : 'Online';
+      opt.textContent = isJa
+        ? `🇯🇵 ${v.name} (日本語・${tag})`
+        : `🇺🇸 ${v.name} (英語専用・${tag})`;
+      if (webSpeechVoice && webSpeechVoice === v.name) opt.selected = true;
+      og.appendChild(opt);
+    }
+    sel.appendChild(og);
+  }
+
+  function stripIrodoriTags(t) {
+    return String(t || '').replace(/\{[^}]+\}|\[[^\]]+\]|<[^>]+>/g, '').trim();
+  }
+
+  function playWebSpeech(text, voiceName, rate) {
+    const clean = stripIrodoriTags(text);
+    if (!clean || !('speechSynthesis' in window)) {
+      setPlayingUi(false);
+      $('st-meta').textContent = 'WebSpeech非対応';
+      return false;
+    }
+    stopCurrentAudio();
+    const myGen = playGen;
+    try {
+      const u = new SpeechSynthesisUtterance(clean);
+      u.rate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+      const vs = window.speechSynthesis.getVoices() || [];
+      const hit = vs.find((v) => v.name === voiceName) || vs.find((v) => /^ja/i.test(v.lang || ''));
+      if (hit) {
+        u.voice = hit;
+        u.lang = hit.lang || 'ja-JP';
+      } else {
+        u.lang = 'ja-JP';
+      }
+      isPlayingAudio = true;
+      audioUnlocked = true;
+      claimActivePlayer();
+      if (continuous) ensurePolling();
+      setPlayingUi(true);
+      $('st-meta').textContent = '🌐 再生中';
+      u.onend = () => {
+        if (myGen === playGen) {
+          isPlayingAudio = false;
+          setPlayingUi(false);
+          $('st-meta').textContent = continuous ? '自動ON' : '完了';
+        }
+      };
+      u.onerror = () => {
+        if (myGen === playGen) {
+          isPlayingAudio = false;
+          setPlayingUi(false);
+          $('st-meta').textContent = '▶ 待機';
+        }
+      };
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (_) {
+      isPlayingAudio = false;
+      setPlayingUi(false);
+      $('st-meta').textContent = '再生エラー';
+      return false;
+    }
+  }
+
+  function dataUrlToArrayBuffer(dataUrl) {
+    const b64 = String(dataUrl || '').split(',')[1] || '';
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  // 端末ごと (iphone / pc) にサーバー側でアクティブプレイヤーを1台に限定（iframe隔離環境でも100%確実）
+  const deviceKey = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ? 'mobile' : 'pc';
+  // ストリームが通らない環境では、埋め込み話者と端末の声だけ再生できる。
+  // 表示判定はカード自身が開かれた環境でその場で試す（ブラウザ側判定）。
+  // 結果はこのカードの中だけに持ち、状態には書かない。
+  // PCとiPhoneの両方で開いても、それぞれの表示が独立に決まる。
+  var streamLocalOk = null;
+  window.__streamBlocked = function () {
+    if (streamLocalOk !== null) return !streamLocalOk;
+    return deviceKey === 'pc';
+  };
+  window.__refreshSpeakerMarks = function () {
+    var sel = document.getElementById('sp-sel');
+    if (!sel) return;
+    var embId = window.__embeddedAudio ? String(window.__embeddedAudio.speakerId) : null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var label = opt.textContent.replace(/^❌/, '');
+      var blocked = window.__streamBlocked() && !String(opt.value).startsWith('ws:') && String(opt.value) !== embId;
+      opt.textContent = (blocked ? '❌' : '') + label;
+    }
+  };
+  if (window.__mouthProbeStream) {
+    window.__mouthProbeStream().then(function (ok) {
+      // 埋め込み話者がいれば配置済みが保証されるので、失敗は遮断と読める。
+      // 埋め込みが無い（WebSpeech選択）ときの失敗は未配置と区別できないため、
+      // 成功したときだけ確定し、失敗は端末判定のままにする。
+      if (ok || window.__embeddedAudio) streamLocalOk = ok;
+      window.__refreshSpeakerMarks();
+      if (window.__updatePcPlay) window.__updatePcPlay();
+    }).catch(function () {});
+  }
+  window.__updatePcPlay = function () {
+    var note = document.getElementById('pc-note');
+    var btn = document.getElementById('play-btn');
+    var sel = document.getElementById('sp-sel');
+    if (!note || !btn || !sel) return;
+    if (sel.options.length <= 1) { btn.disabled = false; btn.style.opacity = ''; note.style.display = 'none'; return; }
+    var cur = window.__pcSelValue != null ? String(window.__pcSelValue) : String((window.__mpState || {}).speakerId != null ? (window.__mpState || {}).speakerId : sel.value || '');
+    var emb = window.__embeddedAudio;
+    var embHere = !!(emb && cur === String(emb.speakerId) && (emb[speakMode] || []).length);
+    var embOtherMode = !!(emb && cur === String(emb.speakerId) && !embHere &&
+      ((emb.full || []).length || (emb.summary || []).length));
+    var blocked = window.__streamBlocked() && !cur.startsWith('ws:') && !embHere;
+    note.textContent = embOtherMode ? '要約／全文を切り替えると再生できます' : '選択話者で次回生成します';
+    note.style.display = blocked ? 'block' : 'none';
+    btn.disabled = blocked;
+    btn.style.opacity = blocked ? '0.35' : '';
+  };
+  window.__updatePcPlay(); setInterval(window.__updatePcPlay, 1000);
+  const myPlayerId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  function claimActivePlayer() {
+    app.callServerTool({ name: 'claim_player', arguments: { deviceKey, playerId: myPlayerId } }).catch(() => {});
+  }
+
+  function nearestSpeed(v) {
+    const num = Number(v) || 1;
+    let best = SPD_STEPS[0];
+    let diff = Math.abs(num - best);
+    for (const s of SPD_STEPS) {
+      const d = Math.abs(num - s);
+      if (d < diff) { diff = d; best = s; }
+    }
+    return best;
+  }
+
+  function setLoadingUi(on) {
+    isLoading = on;
+    const btn = $('play-btn');
+    btn.classList.toggle('loading', on);
+    if (on) {
+      btn.classList.remove('playing');
+      btn.innerHTML = '<span class="spin"></span><span style="font-size:12px;font-weight:500">生成</span>';
+    }
+  }
+
+  function setPlayingUi(on) {
+    isLoading = false;
+    const btn = $('play-btn');
+    btn.classList.remove('loading');
+    btn.textContent = on ? '⏸' : '▶';
+    btn.classList.toggle('playing', on);
+  }
+
+  function updateContUi() {
+    $('cont-btn').classList.toggle('on', continuous);
+  }
+
+  function updateModeUi() {
+    const isFull = speakMode === 'full';
+    $('mode-btn').textContent = isFull ? '全文' : '要約';
+    $('mode-btn').classList.toggle('on', isFull);
+  }
+
+  function updateGapUi() {
+    if (gapMs < 0) {
+      $('gap-btn').textContent = '間:自動';
+      $('gap-btn').classList.add('on');
+    } else if (gapMs === 0) {
+      $('gap-btn').textContent = '間:詰';
+      $('gap-btn').classList.add('on');
+    } else {
+      $('gap-btn').textContent = `間:${gapMs}`;
+      $('gap-btn').classList.remove('on');
+    }
+  }
+
+  function calcAutoGapMs(prevText, nextText) {
+    const prev = String(prevText || '').trim();
+    const next = String(nextText || '').trim();
+    // 次のパートが感情タグ・スタイル指定で始まる → 息継ぎ・感情切替の間
+    if (/^(?:\{[^}]+\}|\[[^\]]+\]|<[^>]+>)/.test(next)) return 380;
+    // 前のパートが余韻・感嘆・疑問で終わる → 余韻の間
+    if (/(?:……|…|\.\.\.|！？|！|？|!|\?)$/.test(prev)) return 280;
+    // 通常の句点終わり → 自然で聞きやすい句点の間
+    if (/[。\.]$/.test(prev)) return 200;
+    // 読点や文途中 → 0ms シームレス接続
+    return 0;
+  }
+
+  async function loadVoiceList(forceRefresh = false) {
+    if (voicesLoaded && !forceRefresh) return;
+    try {
+      const toolName = forceRefresh ? 'app_refresh_engines' : 'get_hub_state';
+      const r = await app.callServerTool({ name: toolName, arguments: {} });
+      const snap = r && r.structuredContent;
+      if (!snap || !Array.isArray(snap.styles) || !snap.styles.length) return;
+      if (!forceRefresh && snap.settings) {
+        if (typeof snap.clientIsCodex === 'boolean') isCodexClient = snap.clientIsCodex;
+        if (snap.settings.speakMode) { speakMode = snap.settings.speakMode; updateModeUi(); }
+        if (isCodexClient) { playbackTarget = 'pc'; webSpeechVoice = ''; }
+        else if (snap.settings.playbackTarget) { playbackTarget = String(snap.settings.playbackTarget); }
+        if (typeof snap.settings.gapMs === 'number') { gapMs = snap.settings.gapMs; updateGapUi(); }
+        if (typeof snap.settings.continuous === 'boolean') {
+          continuous = snap.settings.continuous;
+          updateContUi();
+        }
+        if (typeof snap.settings.webSpeechVoice === 'string' && !webSpeechVoice) {
+          webSpeechVoice = snap.settings.webSpeechVoice;
+        }
+        const sk = snap.settings.skin || (function(){ try { return window.__snapStore.getItem('sfi_skin'); } catch(_) { return ''; } })() || 'navy';
+        document.documentElement.dataset.skin = sk;
+      }
+      if (snap.clipboard && typeof snap.clipboard.enabled === 'boolean') {
+        cbEnabled = !!snap.clipboard.enabled;
+        updateCbUi();
+      }
+      const sel = $('sp-sel');
+      const groups = {};
+      for (const st of snap.styles) {
+        const g = st.engine_name || 'Irodori-TTS v5';
+        if (!groups[g]) groups[g] = [];
+        groups[g].push(st);
+      }
+      sel.innerHTML = '';
+      for (const [gname, list] of Object.entries(groups)) {
+        const og = document.createElement('optgroup');
+        og.label = `${gname} (${list.length})`;
+        for (const st of list) {
+          const opt = document.createElement('option');
+          opt.value = String(st.id);
+          opt.textContent = `${window.__streamBlocked() && !(window.__embeddedAudio && st.id === window.__embeddedAudio.speakerId) ? '❌' : ''}${st.speaker_name}・${st.style_name}`;
+          if (!webSpeechVoice && st.id === speakerId) opt.selected = true;
+          og.appendChild(opt);
+        }
+        sel.appendChild(og);
+      }
+      appendWebSpeechGroup(sel);
+      if (webSpeechVoice) sel.value = `ws:${webSpeechVoice}`;
+      voicesLoaded = true;
+      if (forceRefresh) {
+        $('st-meta').textContent = `更新 ${snap.styles.length}件`;
+      }
+    } catch (_) {
+      if (forceRefresh) $('st-meta').textContent = '▶ 待機';
+    }
+  }
+
+  function startPrefetchNext() {
+    if (stopped || remainingChunks.length === 0) return;
+    while (prefetched.length < 2 && remainingChunks.length > 0) {
+      const nextText = remainingChunks.shift();
+      const partIdx = nextPrefetchIdx++;
+      const entry = { done: false, data: null, promise: null, text: nextText };
+      entry.promise = app.callServerTool({
+        name: 'app_synth_chunk',
+        arguments: { text: nextText, speakerId, speed, historyId, partIndex: partIdx },
+      }).then((r) => {
+        entry.done = true;
+        entry.data = (r && r.structuredContent) || { ok: false };
+        // 住所が分かった時点で音そのものも先に読み始める。
+        // 前の文が終わってから取りに行くと、その待ちが文の間に入る。
+        if (entry.data.ok && entry.data.audioDataUrl) preloadStreamAudio(entry.data.audioDataUrl);
+        return entry.data;
+      }).catch(() => {
+        entry.done = true;
+        entry.data = { ok: false };
+        return entry.data;
+      });
+      prefetched.push(entry);
+    }
+  }
+
+  function scheduleWebAudioBuf(buf, startTime, fadeIn, fadeOut, myGen, isFinal) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const gain = audioCtx.createGain();
+    const fadeSec = Math.min(gapMs < 0 ? 0.018 : 0.008, buf.duration * 0.15);
+    if (fadeIn && fadeSec > 0.001) {
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(1.0, startTime + fadeSec);
+    } else {
+      gain.gain.setValueAtTime(1.0, startTime);
+    }
+    if (fadeOut && fadeSec > 0.001) {
+      const outStart = Math.max(startTime + (fadeIn ? fadeSec : 0), startTime + buf.duration - fadeSec);
+      gain.gain.setValueAtTime(1.0, outStart);
+      gain.gain.linearRampToValueAtTime(0.001, startTime + buf.duration);
+    }
+    src.connect(gain);
+    gain.connect(audioCtx.destination);
+    activeSources.push(src);
+    if (isFinal) {
+      src.onended = () => {
+        if (myGen === playGen) {
+          activeSources = [];
+          isPlayingAudio = false;
+          playNextChunkOrWait();
+        }
+      };
+    }
+    src.start(startTime);
+    return src;
+  }
+
+  async function playUrl(url, sr, kb, sliceId = '', sliceCount = 1, startDelayMs = 0) {
+    currentAudioUrl = url;
+    currentSliceId = sliceId || '';
+    currentSliceCount = Number(sliceCount || 1);
+    stopCurrentAudio();
+    const myGen = playGen;
+    const srTxt = sr ? `${Math.round(sr / 1000)}k` : '';
+    const partTxt = totalParts > 1 ? `${curPart}/${totalParts}` : '';
+    const suffix = [partTxt, srTxt].filter(Boolean).join(' ');
+
+    // 1) Web Audio API 優先（48kHz無劣化スライスをサンプル精度0ms結合＋iOS無音耐性）
+    if (false && audioCtx) {
+      try {
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+        if (audioCtx.state === 'running') {
+          // 2番目以降の無劣化WAVスライスを並列取得開始（サーバーRAMから約10msで到着）
+          const slicePromises = [];
+          if (currentSliceId && currentSliceCount > 1) {
+            for (let i = 1; i < currentSliceCount; i++) {
+              slicePromises.push(
+                app.callServerTool({
+                  name: 'app_get_wav_slice',
+                  arguments: { sliceId: currentSliceId, sliceIndex: i },
+                }).then((r) => (r && r.structuredContent) || { ok: false }).catch(() => ({ ok: false }))
+              );
+            }
+          }
+          const ab0 = dataUrlToArrayBuffer(url);
+          const buf0 = await audioCtx.decodeAudioData(ab0);
+          if (stopped || myGen !== playGen) return false;
+
+          const t0 = audioCtx.currentTime + 0.01;
+          const isSingle = slicePromises.length === 0;
+          scheduleWebAudioBuf(buf0, t0, true, isSingle, myGen, isSingle);
+          isPlayingAudio = true;
+          audioUnlocked = true;
+          claimActivePlayer();
+          if (continuous) ensurePolling();
+          setPlayingUi(true);
+          $('st-meta').textContent = suffix || '再生中';
+          startPrefetchNext();
+
+          // 残りスライスを1サンプル誤差ゼロで次々スケジュール結合
+          if (!isSingle) {
+            (async () => {
+              let nextT = t0 + buf0.duration;
+              let lastSrc = activeSources[activeSources.length - 1] || null;
+              for (let i = 0; i < slicePromises.length; i++) {
+                const sl = await slicePromises[i];
+                if (stopped || myGen !== playGen) return;
+                if (!sl || !sl.ok || !sl.audioDataUrl) {
+                  // サーバー再起動等でスライスが失効していた場合は履歴復元または再合成へフォールバック
+                  if (i === 0 && (historyFile || historyId || firstChunkText)) {
+                    restoreOrResynth(false);
+                    return;
+                  }
+                  break;
+                }
+                try {
+                  const ab = dataUrlToArrayBuffer(sl.audioDataUrl);
+                  const buf = await audioCtx.decodeAudioData(ab);
+                  if (stopped || myGen !== playGen) return;
+                  const startAt = Math.max(nextT, audioCtx.currentTime + 0.005);
+                  const isLast = (i === slicePromises.length - 1);
+                  lastSrc = scheduleWebAudioBuf(buf, startAt, false, isLast, myGen, isLast);
+                  nextT = startAt + buf.duration;
+                } catch (_) {
+                  break;
+                }
+              }
+              // 途中で欠けた場合も最後のソース終了で確実に次チャンクへ進む
+              if (lastSrc && !lastSrc.onended && myGen === playGen) {
+                lastSrc.onended = () => {
+                  if (myGen === playGen) {
+                    activeSources = [];
+                    isPlayingAudio = false;
+                    playNextChunkOrWait();
+                  }
+                };
+              }
+            })();
+          }
+          return true;
+        }
+      } catch (_) {
+        stopCurrentAudio();
+      }
+    }
+
+    // 先読み済みの要素があれば、それを再生側へ切り替える。
+    const preEl = preloadedAudio.get(url);
+    if (preEl) {
+      preloadedAudio.delete(url);
+      if (preEl !== player) {
+        try { player.pause(); } catch (_) {}
+        player.onended = null;
+        prevPlayerEl = player;
+        player = preEl;
+        player.onended = handlePlayerEnded;
+      }
+    }
+
+    // 2) フォールバック: 標準 <audio> タグ再生（スライスがある場合は順次再生）
+    if (currentSliceId && currentSliceCount > 1) {
+      fallbackSliceQueue = [];
+      for (let i = 1; i < currentSliceCount; i++) {
+        fallbackSliceQueue.push({ sliceId: currentSliceId, sliceIndex: i });
+      }
+    }
+    let mouthRetry = 0;
+    while (true) {
+      // 先読み済み要素へ切り替えた時は src が既に合っている。
+      // 同じ住所を入れ直すと読み込みが最初からになるので触らない。
+      const needSrc = mouthRetry > 0 || player.src !== url;
+      if (needSrc) player.src = mouthRetry ? url + '&r=' + mouthRetry : url;
+      player.playbackRate = speed; try { player.preservesPitch = true; player.webkitPreservesPitch = true; } catch (_) {}
+      if (mouthRetry === 0 && startDelayMs > 0) {
+        // 文と文の間: 読み込みを先に始めて、間隔の待ちと重ねる。
+        // 待ち終わってから取りに行くと読み込み時間が間に足される。
+        if (needSrc) { try { player.load(); } catch (_) {} }
+        await new Promise((r) => setTimeout(r, startDelayMs));
+        if (stopped || myGen !== playGen) { setPlayingUi(false); return false; }
+      }
+      try {
+        await player.play();
+        if (stopped || myGen !== playGen) {
+          try { player.pause(); } catch (_) {}
+          setPlayingUi(false);
+          return false;
+        }
+        isPlayingAudio = true;
+        audioUnlocked = true;
+        claimActivePlayer();
+        if (continuous) ensurePolling();
+        setPlayingUi(true);
+        $('st-meta').textContent = suffix || '再生中';
+        startPrefetchNext();
+        return true;
+      } catch (e) {
+        isPlayingAudio = false;
+        if (stopped || myGen !== playGen) { setPlayingUi(false); return false; }
+        if (e && e.name === 'NotAllowedError') {
+          // 先読み要素への切り替えで再生を止められたら、前の要素で取り直して再生する。
+          if (prevPlayerEl && player !== prevPlayerEl) {
+            try { player.pause(); } catch (_) {}
+            player.onended = null;
+            player = prevPlayerEl;
+            prevPlayerEl = null;
+            player.onended = handlePlayerEnded;
+            startDelayMs = 0;
+            continue;
+          }
+          setPlayingUi(false);
+          $('st-meta').textContent = '▶ 待機';
+          return false;
+        }
+        if (MOUTH_EXP && Math.floor(Date.now() / 1000) > MOUTH_EXP) {
+          setPlayingUi(false);
+          $('st-meta').textContent = '期限切れ（再生成で戻せる）';
+          return false;
+        }
+        if (mouthRetry >= 170) {
+          setPlayingUi(false);
+          $('st-meta').textContent = '音が来ないので止めた';
+          return false;
+        }
+        mouthRetry += 1;
+        setLoadingUi(true);
+        $('st-meta').textContent = '生成待ち ' + mouthRetry;
+        await new Promise((r) => setTimeout(r, 700));
+        if (stopped || myGen !== playGen) { setPlayingUi(false); return false; }
+      }
+    }
+  }
+
+  async function playNextChunkOrWait() {
+    if (stopped) return;
+    if (prefetched.length === 0 && remainingChunks.length > 0) { startPrefetchNext(); await new Promise((r) => setTimeout(r, 300)); if (!stopped && prefetched.length === 0 && remainingChunks.length > 0) { playNextChunkOrWait(); return; } }
+    if (prefetched.length > 0) {
+      const nextEntry = prefetched[0];
+      const waitMs = gapMs < 0 ? calcAutoGapMs(lastPlayedText, nextEntry.text) : gapMs;
+      const gapStartedAt = Date.now();
+      curPart += 1;
+      const entry = prefetched.shift();
+      lastPlayedText = entry.text || '';
+      startPrefetchNext();
+      let sc;
+      if (entry.done) {
+        sc = entry.data;
+      } else {
+        setLoadingUi(true);
+        $('st-meta').textContent = `生成 ${curPart}/${totalParts}`;
+        sc = await entry.promise;
+      }
+      if (stopped) { setPlayingUi(false); return; }
+      if (sc && sc.ok && sc.audioDataUrl) {
+        const kb = Math.round((sc.remoteBytes || 0) / 1024);
+        const remainMs = Math.max(0, waitMs - (Date.now() - gapStartedAt));
+        await playUrl(sc.audioDataUrl, sc.sampleRate, kb, sc.sliceId || '', sc.sliceCount || 1, remainMs);
+        return;
+      }
+      playNextChunkOrWait();
+      return;
+    }
+    setPlayingUi(false);
+    $('st-meta').textContent = continuous ? '自動ON' : '完了';
+  }
+
+  function ensurePolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(async () => {
+      // 再生権限を持っていないプレイヤーはポーリングせず、ロック横取りを防ぐ
+      if (!audioUnlocked || (!continuous && !cbEnabled) || pollBusy || isLoading || isPlayingAudio || remainingChunks.length > 0 || prefetched.length > 0) return;
+      pollBusy = true;
+      try {
+        const r = await app.callServerTool({
+          name: 'poll_latest_audio',
+          arguments: { lastSeq, deviceKey, playerId: myPlayerId },
+        });
+        const sc = r && r.structuredContent;
+        if (sc && sc.retired) {
+          audioUnlocked = false;
+          continuous = false;
+          updateContUi();
+          $('st-meta').textContent = '別プレイヤーへ移行';
+          return;
+        }
+        if (sc && sc.hasNew && sc.webSpeech && sc.fullText) {
+          lastSeq = Number(sc.seq || lastSeq);
+          webSpeechVoice = String(sc.webSpeechVoice || webSpeechVoice);
+          speed = nearestSpeed(sc.speed ?? speed);
+          loadedSpeed = speed;
+          if (voicesLoaded && webSpeechVoice) $('sp-sel').value = `ws:${webSpeechVoice}`;
+          if (window.__updatePcPlay) window.__updatePcPlay();
+          $('spd-sel').value = String(speed);
+          remainingChunks = [];
+          origRemaining = [];
+          prefetched = [];
+          totalParts = 1;
+          curPart = 1;
+          stopped = false;
+          fullSpeechText = sc.fullText;
+          firstChunkText = sc.fullText;
+          playWebSpeech(sc.fullText, webSpeechVoice, speed);
+          return;
+        }
+        if (sc && sc.hasNew && sc.audioDataUrl) {
+          webSpeechVoice = '';
+          lastSeq = Number(sc.seq || lastSeq);
+          speakerId = Number(sc.speakerId ?? speakerId);
+          loadedSpeakerId = speakerId;
+          speed = nearestSpeed(sc.speed ?? speed);
+          loadedSpeed = speed;
+          if (voicesLoaded) $('sp-sel').value = String(speakerId);
+          if (window.__updatePcPlay) window.__updatePcPlay();
+          $('spd-sel').value = String(speed);
+          remainingChunks = Array.isArray(sc.remainingChunks) ? [...sc.remainingChunks] : [];
+          origRemaining = [...remainingChunks];
+          prefetched = [];
+          historyId = String(sc.historyId || '');
+          nextPrefetchIdx = 1;
+          totalParts = 1 + remainingChunks.length;
+          curPart = 1;
+          stopped = false;
+          if (sc.text) { firstChunkText = sc.text; lastPlayedText = sc.text; }
+          const kb = Math.round((sc.bytes || 0) / 1024);
+          await playUrl(sc.audioDataUrl, sc.sampleRate, kb, sc.sliceId || '', sc.sliceCount || 1);
+        }
+      } catch (_) {
+      } finally {
+        pollBusy = false;
+      }
+    }, 1600);
+  }
+
+  function applyResult(sc) {
+    if (!sc || typeof sc !== 'object') return;
+    speakerId = Number(sc.speakerId ?? 0);
+    loadedSpeakerId = speakerId;
+    speed = nearestSpeed(sc.speed ?? 1);
+    loadedSpeed = speed;
+    if (typeof sc.clientIsCodex === 'boolean') isCodexClient = sc.clientIsCodex;
+    if (sc.speakMode) speakMode = sc.speakMode;
+    if (isCodexClient) {
+      playbackTarget = 'pc';
+    } else if (sc.playbackTarget) {
+      playbackTarget = String(sc.playbackTarget);
+    } else if (!sc.audioDataUrl && !sc.webSpeech) {
+      playbackTarget = 'pc';
+    }
+    if (typeof sc.gapMs === 'number') gapMs = sc.gapMs;
+    if (typeof sc.continuous === 'boolean') continuous = sc.continuous;
+    const initSkin = sc.skin || (function(){ try { return window.__snapStore.getItem('sfi_skin'); } catch(_) { return ''; } })() || 'navy';
+    document.documentElement.dataset.skin = initSkin;
+    updateModeUi();
+    updateGapUi();
+    updateContUi();
+    lastSeq = Number(sc.remoteSeq || 0);
+    webSpeechVoice = sc.webSpeech ? String(sc.webSpeechVoice || '') : '';
+    firstChunkText = String(sc.firstChunkText || sc.textPreview || '');
+    lastPlayedText = firstChunkText;
+    origRemaining = Array.isArray(sc.remainingChunks) ? [...sc.remainingChunks] : [];
+    fullSpeechText = String(sc.fullText || [firstChunkText, ...origRemaining].join(''));
+    remainingChunks = [...origRemaining];
+    prefetched = [];
+    historyId = String(sc.historyId || '');
+    historyFile = String(sc.historyFile || '');
+    textPreview = String(sc.textPreview || '');
+    nextPrefetchIdx = 1;
+    totalParts = 1 + remainingChunks.length;
+    curPart = 1;
+    stopped = false;
+
+    const sel = $('sp-sel');
+    if (!voicesLoaded) {
+      if (webSpeechVoice) {
+        sel.innerHTML = `<option value="ws:${webSpeechVoice}">🌐 ${webSpeechVoice}</option>`;
+      } else {
+        sel.innerHTML = `<option value="${speakerId}">${sc.speakerLabel || ('Speaker #' + speakerId)}</option>`;
+      }
+    } else {
+      sel.value = webSpeechVoice ? `ws:${webSpeechVoice}` : String(speakerId);
+    }
+    $('spd-sel').value = String(speed);
+    const kb = Math.round((sc.remoteBytes || sc.bytes || 0) / 1024);
+
+    if (sc.webSpeech && fullSpeechText) {
+      firstAudioUrl = '';
+      currentAudioUrl = '';
+      setPlayingUi(false);
+      $('st-meta').textContent = '▶ 🌐 待機';
+    } else if (sc.audioDataUrl) {
+      firstAudioUrl = sc.audioDataUrl;
+      firstSliceId = String(sc.sliceId || '');
+      firstSliceCount = Number(sc.sliceCount || 1);
+      currentAudioUrl = firstAudioUrl;
+      currentSliceId = firstSliceId;
+      currentSliceCount = firstSliceCount;
+      player.src = firstAudioUrl;
+      const srTxt = sc.sampleRate ? `${Math.round(sc.sampleRate / 1000)}k` : '';
+      const partTxt = totalParts > 1 ? `1/${totalParts}` : '';
+      const suffix = [partTxt, srTxt].filter(Boolean).join(' ');
+      setPlayingUi(false);
+      $('st-meta').textContent = suffix ? `▶ ${suffix}` : '▶ 待機';
+    } else {
+      $('st-meta').textContent = sc.ok ? `PC ${kb}K` : (sc.error || 'なし');
+    }
+    loadVoiceList();
+  }
+
+  $('reload-btn').onclick = async () => {
+    $('reload-btn').disabled = true;
+    $('st-meta').textContent = '再検出中…';
+    try {
+      await loadVoiceList(true);
+    } finally {
+      $('reload-btn').disabled = false;
+    }
+  };
+
+  $('sp-sel').onchange = async () => {
+    window.__pcSelValue = String($('sp-sel').value || '');
+    if (window.__updatePcPlay) window.__updatePcPlay();
+    const val = String($('sp-sel').value || '0');
+    if (isLoading) {
+      stopped = true;
+      switchToken++;
+      if (window.__mouthCancelWait) window.__mouthCancelWait();
+      stopCurrentAudio();
+      setPlayingUi(false);
+    }
+    prefetched = [];
+    if (val.startsWith('ws:')) {
+      webSpeechVoice = val.slice(3);
+      $('st-meta').textContent = '▶で端末再生';
+      try {
+        await app.callServerTool({ name: 'save_settings', arguments: { webSpeechVoice } });
+      } catch (_) {
+        $('st-meta').textContent = '保存エラー';
+      }
+      return;
+    }
+    webSpeechVoice = '';
+    speakerId = Number(val);
+    $('st-meta').textContent = '▶で再生';
+    try {
+      await app.callServerTool({ name: 'save_settings', arguments: { speakerId, webSpeechVoice: '' } });
+    } catch (_) {
+      $('st-meta').textContent = '保存エラー';
+    }
+  };
+
+  $('spd-sel').onchange = async () => {
+    speed = Number($('spd-sel').value) || 1;
+    if (isLoading) {
+      stopped = true;
+      switchToken++;
+      if (window.__mouthCancelWait) window.__mouthCancelWait();
+      stopCurrentAudio();
+      setPlayingUi(false);
+    }
+    prefetched = [];
+    $('st-meta').textContent = `${speed}x ▶再生`;
+    try {
+      await app.callServerTool({ name: 'save_settings', arguments: { speed } });
+    } catch (_) {
+      $('st-meta').textContent = '保存エラー';
+    }
+  };
+
+  $('mode-btn').onclick = async () => {
+    if (isLoading) {
+      stopped = true;
+      switchToken++;
+      if (window.__mouthCancelWait) window.__mouthCancelWait();
+      prefetched = [];
+      stopCurrentAudio();
+      setPlayingUi(false);
+    }
+    speakMode = speakMode === 'full' ? 'summary' : 'full';
+    updateModeUi();
+    if (window.__updatePcPlay) window.__updatePcPlay();
+    $('st-meta').textContent = speakMode === 'full' ? '全文保存' : '要約保存';
+    try {
+      await app.callServerTool({ name: 'save_settings', arguments: { speakMode } });
+    } catch (_) {}
+  };
+
+  $('gap-btn').onclick = async () => {
+    const nextIdx = (GAP_STEPS.indexOf(gapMs) + 1) % GAP_STEPS.length;
+    gapMs = GAP_STEPS[nextIdx];
+    updateGapUi();
+    $('st-meta').textContent = gapMs === 0 ? '間なし' : `${gapMs}ms`;
+    try {
+      await app.callServerTool({ name: 'save_settings', arguments: { gapMs } });
+    } catch (_) {}
+  };
+
+  let cbEnabled = false;
+  function updateCbUi() {
+    if (!$('cb-btn')) return;
+    $('cb-btn').classList.toggle('on', cbEnabled);
+    $('cb-btn').title = `コピー読み: ${cbEnabled ? 'ON' : 'OFF'}（このプレイヤーの話者で発話・トレイとは独立）`;
+  }
+  if ($('cb-btn')) {
+    $('cb-btn').onclick = async () => {
+      const next = !cbEnabled;
+      cbEnabled = next;
+      updateCbUi();
+      if (next && playbackTarget !== 'pc') {
+        unlockAudioCtx();
+        audioUnlocked = true;
+        claimActivePlayer();
+        ensurePolling();
+      }
+      const r = await app.callServerTool({ name: 'app_toggle_clipboard', arguments: { enabled: next } }).catch(() => null);
+      if (r && r.structuredContent && r.structuredContent.clipboard) {
+        cbEnabled = !!r.structuredContent.clipboard.enabled;
+        updateCbUi();
+      }
+    };
+  }
+  if ($('dict-btn')) {
+    $('dict-btn').onclick = () => {
+      app.callServerTool({ name: 'app_open_dict_dialog', arguments: { word: '' } }).catch(() => {});
+    };
+  }
+
+  const SKINS = ['navy', 'dark', 'light', 'sakura', 'minimal', 'simple'];
+  const SKIN_NAMES = { navy: 'ネイビー', dark: 'ダーク', light: 'ライト', sakura: 'さくら', minimal: 'ミニマル', simple: 'シンプル' };
+  // シンプルUIスキン: 再生ボタン・波形・セグメントと時間だけ。
+  // 操作は通常表示の再生ボタンへ渡し、話者や設定はそのまま引き継ぐ。
+  (function () {
+    var card = document.querySelector('.card');
+    if (!card) return;
+    var style = document.createElement('style');
+    style.textContent =
+      '.sm-skin{display:none}' +
+      ':root[data-skin="simple"] .card>.row{display:none!important}' +
+      ':root[data-skin="simple"] .sm-skin{display:flex;align-items:center;gap:14px;' +
+      'background:#ffffff;border:1px solid #d4d4d8;border-radius:18px;padding:12px 14px;box-sizing:border-box}' +
+      '.sm-skin{--sm-fg:#444;--sm-bar:#b9b9bf;--sm-time:#333}' +
+      '@media (prefers-color-scheme: dark){.sm-skin{background:#26262a!important;border-color:#4a4a52;--sm-fg:#f2f2f5;--sm-bar:#5a5a61;--sm-time:#d8d8de}}' +
+      'html[data-theme="dark"] .sm-skin{background:#26262a!important;border-color:#4a4a52;--sm-fg:#f2f2f5;--sm-bar:#5a5a61;--sm-time:#d8d8de}' +
+      'html[data-theme="light"] .sm-skin{background:#ffffff!important;border-color:#d4d4d8;--sm-fg:#444;--sm-bar:#b9b9bf;--sm-time:#333}' +
+      ':root[data-skin="simple"]{--bg:transparent;--sel-bg:#ffffff;--sel-fg:#111;--sel-bd:#d4d4d8;--chip-bg:#ececee;--fg:#111;--muted:#666;--bd:#d4d4d8;--sel-on-bg:#d4d4d8;--sel-on-fg:#111}' +
+      ':root[data-skin="simple"] body{padding:0!important}' +
+      ':root[data-skin="simple"] .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:0!important}' +
+      '.sm-skin button{flex:0 0 auto;border:0;background:transparent!important;padding:0;cursor:pointer;color:var(--sm-fg)!important;display:flex;align-items:center;justify-content:center}' +
+      '.sm-skin .sm-main{width:52px;height:52px;margin:-9px 0 -9px -9px;touch-action:manipulation}.sm-skin .sm-main svg{width:26px;height:26px;fill:currentColor}' +
+      '.sm-skin .sm-main svg.line{fill:none}' +
+      '.sm-skin .spin{width:18px;height:18px;border:2.5px solid var(--sm-bar);border-top-color:var(--sm-fg)}' +
+      '.sm-wave{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px;height:34px;overflow:hidden}' +
+      '@media (pointer:coarse){.sm-wave{gap:2px;margin-left:-20px}.sm-wave i{min-width:4px}}' +
+      '.sm-wave i{flex:1 1 0;min-width:1px;border-radius:2px;background:var(--sm-bar)}' +
+      '.sm-wave i.on{background:var(--sm-fg)}' +
+      '.sm-time{flex:0 0 auto;font-size:14px;color:var(--sm-time);font-variant-numeric:tabular-nums;white-space:nowrap}' +
+      '.sm-skin .sm-palette{font-size:14px;opacity:.55;flex:0 0 auto;padding:8px}' +
+      '.sm-sub{display:none}' +
+      ':root[data-skin="simple"] .sm-sub{display:flex;align-items:center;gap:8px;padding:6px 4px 0}' +
+      '' +
+      '.sm-sub select{flex:1 1 auto;min-width:0;font-size:14px;min-height:36px}' +
+      '.sm-sub .sm-note{font-size:11px;color:#666;white-space:nowrap}' +
+      '.sm-sub select{background:#ffffff;color:#111;border:1px solid #d4d4d8;border-radius:8px}' +
+      '@media (prefers-color-scheme: dark){.sm-sub select{background:#26262a;color:#f2f2f5;border-color:#4a4a52}.sm-sub .sm-note{color:#a8a8b0}}' +
+      'html[data-theme="dark"] .sm-sub select{background:#26262a;color:#f2f2f5;border-color:#4a4a52}' +
+      'html[data-theme="dark"] .sm-sub .sm-note{color:#a8a8b0}' +
+      'html[data-theme="light"] .sm-sub select{background:#ffffff;color:#111;border-color:#d4d4d8}' +
+      '.sm-sub .sm-lock{flex:0 0 auto;border:0;background:transparent;cursor:pointer;color:#111;padding:4px;display:flex;align-items:center}' +
+      '@media (prefers-color-scheme: dark){.sm-sub .sm-lock{color:#f2f2f5}}' +
+      'html[data-theme="dark"] .sm-sub .sm-lock{color:#f2f2f5}' +
+      'html[data-theme="light"] .sm-sub .sm-lock{color:#111}' +
+      '.sm-sub .sm-lock svg{width:18px;height:18px}';
+    document.head.appendChild(style);
+    var wrap = document.createElement('div');
+    wrap.className = 'sm-skin';
+    wrap.innerHTML = '<button class="sm-main" aria-label="再生"></button>' +
+      '<div class="sm-wave"></div><div class="sm-time"></div>' +
+      '<button class="sm-palette" title="スキン切替">🎨</button>';
+    card.appendChild(wrap);
+    var sub = document.createElement('div');
+    sub.className = 'sm-sub';
+    sub.innerHTML = '<select class="sm-sp" title="話者・スタイル切替"></select><button class="sm-lock" title="話者固定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg></button><span class="sm-note"></span>';
+    card.appendChild(sub);
+    var smSel = sub.querySelector('.sm-sp');
+    var smNote = sub.querySelector('.sm-note');
+    var smLock = sub.querySelector('.sm-lock');
+    smLock.onclick = function () { var fb = $('fix-btn'); if (fb) fb.click(); };
+    smSel.onchange = function () {
+      var main = $('sp-sel');
+      main.value = smSel.value;
+      main.dispatchEvent(new Event('change'));
+    };
+    var btn = wrap.querySelector('.sm-main');
+    var wave = wrap.querySelector('.sm-wave');
+    var timeEl = wrap.querySelector('.sm-time');
+    var bars = [];
+    var seed = 7;
+    for (var i = 0; i < (/iPhone|iPad/.test(navigator.userAgent) ? 22 : 60); i++) {
+      seed = (seed * 37 + 11) % 97;
+      var bar = document.createElement('i');
+      bar.style.height = (7 + (seed % 24)) + 'px';
+      wave.appendChild(bar);
+      bars.push(bar);
+    }
+    var PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+    var PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+    btn.innerHTML = PLAY;
+    btn.addEventListener('pointerdown', function (ev) { ev.preventDefault(); $('play-btn').click(); });
+    wave.style.cursor = 'pointer';
+    wave.title = 'クリックで移動';
+    wave.onclick = async function (ev) {
+      var mainBtn = $('play-btn');
+      if (mainBtn && mainBtn.disabled) return;
+      var r = wave.getBoundingClientRect();
+      if (!r.width) return;
+      var frac = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+      // 波形の進み具合は返事全体（文数で等分）で表示している。
+      // クリック位置も同じ物差しで、文の番号と文の中の位置に分ける。
+      var all = [firstChunkText, ...origRemaining].filter(Boolean);
+      if (!all.length) return;
+      var pos = frac * all.length;
+      var idx = Math.min(all.length - 1, Math.floor(pos));
+      var intra = Math.min(1, Math.max(0, pos - idx));
+      unlockAudioCtx();
+      if (webSpeechVoice) {
+        // 端末の声は文の中の位置までは指定できないので、その文の頭から読む。
+        curPart = idx + 1; totalParts = all.length;
+        remainingChunks = []; prefetched = [];
+        playWebSpeech(all.slice(idx).join(''), webSpeechVoice, speed);
+        return;
+      }
+      if (idx === curPart - 1 && isPlayingAudio && player && player.duration) {
+        player.currentTime = Math.max(0, Math.min(intra * player.duration, player.duration - 0.05));
+        return;
+      }
+      if (window.__mouthCancelWait) window.__mouthCancelWait();
+      var myTok = ++switchToken;
+      stopCurrentAudio(); stopped = false; prefetched = [];
+      remainingChunks = all.slice(idx + 1); curPart = idx + 1; totalParts = all.length;
+      nextPrefetchIdx = idx + 1; lastPlayedText = all[idx];
+      var res = await app.callServerTool({ name: 'app_synth_chunk', arguments: { text: all[idx], partIndex: idx, speakerId, speed } });
+      if (myTok !== switchToken || stopped) return;
+      var sc = res && res.structuredContent;
+      if (sc && sc.ok && sc.audioDataUrl) {
+        var started = await playUrl(sc.audioDataUrl, sc.sampleRate, 0, '', 1);
+        if (started && myTok === switchToken && intra > 0 && player && player.duration) {
+          player.currentTime = Math.max(0, Math.min(intra * player.duration, player.duration - 0.05));
+        }
+      }
+    };
+    wrap.querySelector('.sm-palette').onclick = function () { $('skin-btn').click(); };
+    setInterval(function () {
+      if (document.documentElement.dataset.skin !== 'simple') return;
+      btn.innerHTML = isLoading ? '<span class="spin"></span>'
+        : isPlayingAudio ? PAUSE : PLAY;
+      var seg = totalParts > 0 ? Math.min(Math.max(curPart, 1), totalParts) + '/' + totalParts + ' ' : '';
+      var dur = (player && player.duration) || 0;
+      var left = dur ? Math.max(0, dur - (player.currentTime || 0)) : 0;
+      var sec = Math.round(left);
+      timeEl.textContent = seg + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+      if (isPlayingAudio && (String(speakerId).indexOf('ws:')===0 || !dur)) { if (!wave._t0) wave._t0 = Date.now(); } else if (!isPlayingAudio) wave._t0 = 0;
+      var est = wave._t0 ? Math.min(0.95, (Date.now() - wave._t0) / 8000) : 0;
+      var frac = totalParts > 0
+        ? ((Math.max(curPart, 1) - 1) + (String(speakerId).indexOf('ws:')===0 ? est : (dur ? (player.currentTime || 0) / dur : est))) / totalParts
+        : 0;
+      var onCount = Math.round(Math.min(1, frac) * bars.length);
+      if (wave._on !== onCount) { wave._on = onCount; bars.forEach(function (b, i) { b.classList.toggle('on', i < onCount); }); }
+      var mainSel = $('sp-sel');
+      if (mainSel && document.activeElement !== smSel && smSel.options.length !== mainSel.options.length) smSel.innerHTML = mainSel.innerHTML;
+      if (mainSel && document.activeElement !== smSel) smSel.value = mainSel.value;
+      var mainBtn = $('play-btn');
+      btn.disabled = !!(mainBtn && mainBtn.disabled);
+      btn.style.opacity = btn.disabled ? '0.35' : '';
+      var note = document.getElementById('pc-note');
+      smNote.textContent = (note && note.style.display !== 'none') ? note.textContent : '';
+      var fb2 = $('fix-btn');
+      if (fb2) { if (smLock._h !== fb2.innerHTML) { smLock._h = fb2.innerHTML; smLock.innerHTML = fb2.innerHTML; } smSel.disabled = !!mainSel.disabled; }
+    }, 500);
+  })();
+  function applyMiniSkin(sk) {
+    const val = SKINS.includes(sk) ? sk : 'navy';
+    document.documentElement.dataset.skin = val;
+    if ($('skin-btn')) $('skin-btn').title = `スキン: ${SKIN_NAMES[val]}（クリックで切替）`;
+  }
+  if ($('skin-btn')) {
+    $('skin-btn').onclick = () => {
+      const cur = document.documentElement.dataset.skin || 'navy';
+      const nxt = SKINS[(SKINS.indexOf(cur) + 1) % SKINS.length];
+      applyMiniSkin(nxt);
+      try { window.__snapStore.setItem('sfi_skin', nxt); } catch (_) {}
+      app.callServerTool({ name: 'save_settings', arguments: { skin: nxt } }).catch(() => {});
+    };
+  }
+
+  async function restoreOrResynth(forceResynth) {
+    const myTok = ++switchToken;
+    const targetSp = speakerId;
+    const targetSpd = speed;
+    stopCurrentAudio();
+    setLoadingUi(true);
+    prefetched = [];
+
+    // 0) 再生先が PC スピーカー（Codex 等）の場合はサーバー側から直接 PC スピーカー再生
+    if (playbackTarget === 'pc') {
+      $('st-meta').textContent = forceResynth ? 'PC 生成中…' : 'PC 再生中…';
+      try {
+        const pr = await app.callServerTool({
+          name: 'app_play_pc',
+          arguments: {
+            text: firstChunkText,
+            remainingChunks: origRemaining,
+            speakerId: targetSp,
+            speed: targetSpd,
+            historyFile,
+            historyId,
+            textPreview,
+            forceResynth: !!forceResynth,
+          },
+        });
+        if (myTok !== switchToken || stopped) {
+          setPlayingUi(false);
+          return false;
+        }
+        const psc = pr && pr.structuredContent;
+        setPlayingUi(false);
+        if (psc && psc.ok) {
+          if (psc.historyFile) historyFile = String(psc.historyFile);
+          loadedSpeakerId = targetSp;
+          loadedSpeed = targetSpd;
+          const kb = Math.round((psc.bytes || 0) / 1024);
+          $('st-meta').textContent = psc.source === 'history' ? `PC 履歴 ${kb}K` : `PC ${kb}K`;
+          return true;
+        }
+        $('st-meta').textContent = '▶ 待機';
+        return false;
+      } catch (_) {
+        if (myTok === switchToken) {
+          setPlayingUi(false);
+          $('st-meta').textContent = '通信エラー';
+        }
+        return false;
+      }
+    }
+
+    // 1) 話者・話速を変えていない場合は、まずディスク履歴(.data/history/)から当時の音声を復元
+    if (!forceResynth && (historyFile || historyId || textPreview)) {
+      $('st-meta').textContent = '履歴読込…';
+      try {
+        const hr = await app.callServerTool({
+          name: 'app_get_history_audio',
+          arguments: { historyFile, historyId, textPreview },
+        });
+        if (myTok !== switchToken || stopped) {
+          setPlayingUi(false);
+          return false;
+        }
+        const hsc = hr && hr.structuredContent;
+        if (hsc && hsc.ok && hsc.audioDataUrl) {
+          if (hsc.historyFile) historyFile = String(hsc.historyFile);
+          firstAudioUrl = hsc.audioDataUrl;
+          firstSliceId = String(hsc.sliceId || '');
+          firstSliceCount = Number(hsc.sliceCount || 1);
+          // 履歴WAVは全パート結合済みなので残りチャンクの二重再生を防ぐ
+          remainingChunks = [];
+          nextPrefetchIdx = 1;
+          totalParts = 1;
+          curPart = 1;
+          const kb = Math.round((hsc.remoteBytes || 0) / 1024);
+          await playUrl(firstAudioUrl, hsc.sampleRate, kb, firstSliceId, firstSliceCount);
+          return true;
+        }
+      } catch (_) {}
+    }
+
+    // 2) 話者・話速変更時、または履歴WAVが無い場合(Codex未保存/履歴OFF等)はテキストから自動再生成
+    if (!firstChunkText) {
+      setPlayingUi(false);
+      $('st-meta').textContent = '音声なし';
+      return false;
+    }
+    remainingChunks = [...origRemaining];
+    nextPrefetchIdx = 1;
+    totalParts = 1 + remainingChunks.length;
+    curPart = 1;
+    $('st-meta').textContent = '生成中…';
+    try {
+      const r = await app.callServerTool({
+        name: 'app_synth_chunk',
+        arguments: { text: firstChunkText, speakerId: targetSp, speed: targetSpd },
+      });
+      if (myTok !== switchToken || stopped) {
+        setPlayingUi(false);
+        return false;
+      }
+      const sc = r && r.structuredContent;
+      if (sc && sc.ok && sc.audioDataUrl) {
+        firstAudioUrl = sc.audioDataUrl;
+        firstSliceId = String(sc.sliceId || '');
+        firstSliceCount = Number(sc.sliceCount || 1);
+        loadedSpeakerId = targetSp;
+        loadedSpeed = targetSpd;
+        const kb = Math.round((sc.remoteBytes || 0) / 1024);
+        await playUrl(firstAudioUrl, sc.sampleRate, kb, firstSliceId, firstSliceCount);
+        return true;
+      }
+      setPlayingUi(false);
+      $('st-meta').textContent = '▶ 待機';
+      return false;
+    } catch (_) {
+      if (myTok === switchToken) {
+        setPlayingUi(false);
+        $('st-meta').textContent = '通信エラー';
+      }
+      return false;
+    }
+  }
+
+  $('play-btn').onclick = async () => {
+    if (isLoading) {
+      stopped = true;
+      switchToken++;
+      if (window.__mouthCancelWait) window.__mouthCancelWait();
+      prefetched = [];
+      window.__mouthNeedRestore = true;
+      stopCurrentAudio();
+      setPlayingUi(false);
+      $('st-meta').textContent = '停止';
+      return;
+    }
+    if (!webSpeechVoice && !firstAudioUrl && !firstChunkText && !currentAudioUrl && !player.src && !historyFile && !historyId) return;
+    unlockAudioCtx(); // ユーザージェスチャー内で同期的に AudioContext を解除
+    claimActivePlayer();
+    stopped = false;
+    if (window.__mouthNeedRestore && !webSpeechVoice) {
+      window.__mouthNeedRestore = false;
+      await restoreOrResynth(false);
+      return;
+    }
+    window.__mouthNeedRestore = false;
+    if (webSpeechVoice) {
+      if (!isPlayingAudio) {
+        playWebSpeech(fullSpeechText || firstChunkText, webSpeechVoice, speed);
+      } else {
+        stopCurrentAudio();
+        setPlayingUi(false);
+        $('st-meta').textContent = '一時停止';
+      }
+      return;
+    }
+    const changedVoiceOrSpeed = loadedSpeakerId !== speakerId || Math.abs((loadedSpeed ?? speed) - speed) > 0.01;
+    const hasLocalUrl = !!(currentAudioUrl || firstAudioUrl || (player && player.src));
+    if (playbackTarget === 'pc') {
+      await restoreOrResynth(changedVoiceOrSpeed);
+      return;
+    }
+    if (changedVoiceOrSpeed) {
+      await restoreOrResynth(true);
+      return;
+    }
+    if (!isPlayingAudio && curPart >= totalParts && remainingChunks.length === 0 && prefetched.length === 0) { await restoreOrResynth(false); return; }
+    if (!hasLocalUrl) {
+      await restoreOrResynth(false);
+      return;
+    }
+    if (!isPlayingAudio) {
+      const url = currentAudioUrl || firstAudioUrl || player.src;
+      if (url) await playUrl(url, 0, 0, currentSliceId || firstSliceId, currentSliceCount || firstSliceCount);
+    } else {
+      stopCurrentAudio();
+      setPlayingUi(false);
+      $('st-meta').textContent = '一時停止';
+    }
+  };
+
+  $('stop-btn').onclick = () => {
+    stopped = true;
+    switchToken++;
+    remainingChunks = [];
+    prefetched = [];
+    stopCurrentAudio();
+    try { player.currentTime = 0; } catch (_) {}
+    setPlayingUi(false);
+    $('st-meta').textContent = '停止';
+    
+    app.callServerTool({ name: 'app_stop', arguments: {} }).catch(() => {});
+  };
+
+  $('cont-btn').onclick = () => {
+    continuous = !continuous;
+    updateContUi();
+    app.callServerTool({ name: 'save_settings', arguments: { continuous } }).catch(() => {});
+    if (continuous) {
+      ensurePolling();
+      if (!isPlayingAudio && !isLoading) $('st-meta').textContent = '自動ON';
+    } else if (!isPlayingAudio && !isLoading) {
+      $('st-meta').textContent = '自動OFF';
+    }
+  };
+
+  async function handlePlayerEnded() {
+    if (!stopped && fallbackSliceQueue.length > 0) {
+      const nextSl = fallbackSliceQueue.shift();
+      try {
+        const r = await app.callServerTool({
+          name: 'app_get_wav_slice',
+          arguments: { sliceId: nextSl.sliceId, sliceIndex: nextSl.sliceIndex },
+        });
+        const sc = r && r.structuredContent;
+        if (!stopped && sc && sc.ok && sc.audioDataUrl) {
+          player.src = sc.audioDataUrl;
+          await player.play();
+          return;
+        }
+      } catch (_) {}
+    }
+    isPlayingAudio = false;
+    playNextChunkOrWait();
+  }
+  player.onended = handlePlayerEnded;
+
+  function applyHostCtx(ctx) {
+    if (!ctx) return;
+    if (ctx.theme) applyDocumentTheme(ctx.theme);
+    if (ctx.styles && ctx.styles.variables) applyHostStyleVariables(ctx.styles.variables);
+  }
+
+  app.ontoolresult = (result) => {
+    if (result && result.structuredContent) applyResult(result.structuredContent);
+  };
+  app.onhostcontextchanged = (ctx) => applyHostCtx(ctx);
+
+  (async () => {
+    await app.connect();
+    applyHostCtx(app.getHostContext());
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => appendWebSpeechGroup($('sp-sel'));
+    }
+    setTimeout(loadVoiceList, 300); [800, 1800, 3500].forEach((ms) => setTimeout(() => { const sel = $('sp-sel'); if (sel) appendWebSpeechGroup(sel); }, ms));
+  })();
+
+  async function goChunk(delta) {
+    const all = [firstChunkText, ...origRemaining].filter(Boolean);
+    if (!all.length) return;
+    let idx = Math.min(all.length - 1, Math.max(0, (curPart - 1) + delta));
+    if (window.__mouthCancelWait) window.__mouthCancelWait();
+    switchToken++;
+    stopCurrentAudio(); stopped = false; prefetched = [];
+    remainingChunks = all.slice(idx + 1); curPart = idx + 1; totalParts = all.length;
+    nextPrefetchIdx = idx + 1;
+    const r = await app.callServerTool({ name: 'app_synth_chunk', arguments: { text: all[idx], speakerId, speed } });
+    const sc = r && r.structuredContent;
+    if (sc && sc.ok && sc.audioDataUrl) await playUrl(sc.audioDataUrl, sc.sampleRate, 0, '', 1);
+  }
+  const _fb = $('fix-btn'); if (_fb && window.__mpState && window.__mpState.fixedSpeaker != null) { _fb.classList.add('on'); _fb.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'; const _s0=$('sp-sel'); if(_s0) { _s0.value=String(window.__mpState.fixedSpeaker); _s0.disabled=true; } speakerId = window.__mpState.fixedSpeaker; } if (_fb) _fb.onclick = () => { _fb.classList.toggle('on'); _fb.innerHTML=_fb.classList.contains('on')?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg>'; const _sel=$('sp-sel'); if(_sel) _sel.disabled=_fb.classList.contains('on'); app.callServerTool({ name: 'save_settings', arguments: { fixedSpeaker: _fb.classList.contains('on') ? (webSpeechVoice ? 'ws:' + webSpeechVoice : speakerId) : null } }).catch(() => {}); };
+  const _pb = $('prev-chunk-btn'); if (_pb) _pb.onclick = () => goChunk(-1);
+  const _nb = $('next-chunk-btn'); if (_nb) _nb.onclick = () => goChunk(1);
+
+  // 音が無い話者への印は外した（全部再生できるため）。
+})();
+</script>
+</div>

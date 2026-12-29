@@ -1,0 +1,232 @@
+<!-- ストリーミング版カードのシンプルな見た目。再生ボタン・波形・時間だけ。
+     通常版とは別に、状態の ui が "simple" のときに使う。 -->
+<style>
+  .sm-wrap{box-sizing:border-box;max-width:100%;background:#ececee;border-radius:18px;
+    --sm-fg:#111;--sm-bar:#b9b9bf;--sm-time:#333;
+    padding:14px 16px;display:flex;align-items:center;gap:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+  .sm-btn{flex:0 0 auto;width:34px;height:34px;border:0;background:transparent;
+    padding:0;cursor:pointer;color:var(--sm-fg);display:flex;align-items:center;justify-content:center}
+  .sm-btn svg{width:26px;height:26px;fill:currentColor}
+  .sm-btn svg.line{fill:none}
+  .sm-btn .spin{width:18px;height:18px;border-radius:50%;
+    border:2.5px solid var(--sm-bar);border-top-color:var(--sm-fg);animation:sm-rot .8s linear infinite}
+  @keyframes sm-rot{to{transform:rotate(360deg)}}
+  .sm-wave{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px;height:34px;overflow:hidden}
+  .sm-wave i{flex:1 1 0;min-width:2px;border-radius:2px;background:var(--sm-bar)}
+  .sm-wave i.on{background:var(--sm-fg)}
+  .sm-time{flex:0 0 auto;font-size:14px;color:var(--sm-time);font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media (prefers-color-scheme: dark){
+    .sm-wrap{background:#26262a;--sm-fg:#f2f2f5;--sm-bar:#5a5a61;--sm-time:#d8d8de}
+  }
+</style>
+<div class="sm-wrap">
+  <button class="sm-btn" id="sm-btn" aria-label="再生"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  <div class="sm-wave" id="sm-wave"></div>
+  <div class="sm-time" id="sm-time">0:00</div>
+</div>
+<script>
+(function () {
+  var AUDIO_INDEX = __AUDIO_INDEX__;
+  var PREPARED = __PREPARED__;
+  var STATE = __STATE__;
+  var DATA = __DATA__;
+  var EMBEDDED = __EMBEDDED__; // {speakerId, full:[dataUrl...], summary:[dataUrl...]}
+  var sid = String(PREPARED.speakerId != null ? PREPARED.speakerId : 0);
+  var mode = PREPARED.mode || 'full';
+  var embeddedUrls = (EMBEDDED && String(EMBEDDED.speakerId) === sid &&
+    (EMBEDDED[mode] || []).length) ? EMBEDDED[mode] : null;
+  var urls = embeddedUrls || ((AUDIO_INDEX[sid] || {})[mode]) || [];
+  var chunks = ((DATA[mode] || DATA.full) || {}).chunks || [];
+  var btn = document.getElementById('sm-btn');
+  var wave = document.getElementById('sm-wave');
+  var timeEl = document.getElementById('sm-time');
+  var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+  var ICON_REPLAY = '<svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 9a8 8 0 1 1-.6 5"/><path d="M4 4v5h5" fill="none"/></svg>';
+  // 波形の棒。文の長さから決める見た目だけの形。
+  var bars = [];
+  var seed = 7;
+  for (var i = 0; i < 42; i++) {
+    seed = (seed * 37 + 11) % 97;
+    var h = 7 + (seed % 24);
+    var bar = document.createElement('i');
+    bar.style.height = h + 'px';
+    wave.appendChild(bar);
+    bars.push(bar);
+  }
+  var idx = 0;            // 再生中の文
+  var audio = null;       // 再生中の音
+  var playing = false;
+  var waiting = false;
+  var finished = false;
+  var durations = urls.map(function () { return 0; });
+  var ready = urls.map(function () { return false; });
+  var prefetched = urls.map(function () { return null; });
+  var sounding = false;   // 実際に音が出ている間だけ true
+  var pressed = false;    // 再生を押した後かどうか
+  var seq = Math.floor(Date.now() / 1000) % 1000000;
+  var lastSignalAt = 0;
+
+  function fmt(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function totalKnown() {
+    return durations.reduce(function (a, b) { return a + b; }, 0);
+  }
+  function elapsed() {
+    var done = 0;
+    for (var i = 0; i < idx; i++) done += durations[i] || 0;
+    return done + (audio ? (audio.currentTime || 0) : 0);
+  }
+  function render() {
+    // 最初は再生アイコン。押してから音が出るまではぐるぐる、
+    // 音が出始めたら一時停止アイコンにする。
+    btn.innerHTML = finished ? ICON_REPLAY
+      : sounding ? ICON_PAUSE
+      : (pressed && waiting) ? '<span class="spin"></span>' : ICON_PLAY;
+    btn.style.opacity = '1';
+    var total = totalKnown();
+    var el = elapsed();
+    var seg = urls.length ? (Math.min(idx + 1, urls.length) + '/' + urls.length + ' ') : '';
+    timeEl.textContent = seg + fmt(finished ? total : (total ? Math.max(0, total - el) : el));
+    var frac = total ? Math.min(1, el / total)
+      : (urls.length ? idx / urls.length : 0);
+    if (finished) frac = 1;
+    var onCount = Math.round(frac * bars.length);
+    bars.forEach(function (bar, i) { bar.classList.toggle('on', i < onCount); });
+  }
+  function signal() {
+    if (embeddedUrls) return; // 埋め込み再生では合図は要らない
+    // 再生を押した合図。話者を変えただけでは投げない。
+    var now = Date.now();
+    if (now - lastSignalAt < 15000) return;
+    lastSignalAt = now;
+    var first = urls[0] || '';
+    var q = first.indexOf('?');
+    if (q < 0) return;
+    var url = first.slice(0, q)
+        .replace(/[/][0-9]+[/](full|summary)[/][0-9]+[.]cache$/, '/signal.cache')
+      + first.slice(q) + '&s=' + encodeURIComponent(sid)
+      + '&m=' + encodeURIComponent(mode) + '&n=' + (++seq);
+    var a = new Audio();
+    a.preload = 'auto';
+    a.src = url;
+    a.load();
+  }
+  function probe(url) {
+    return new Promise(function (resolve) {
+      var a = new Audio();
+      var done = false;
+      function finish(ok, dur) {
+        if (!done) {
+          done = true;
+          try { a.removeAttribute('src'); a.load(); } catch (_) {}
+          resolve({ ok: ok, dur: dur || 0 });
+        }
+      }
+      a.preload = 'metadata';
+      a.onloadedmetadata = function () { finish(true, a.duration); };
+      a.onerror = function () { finish(false, 0); };
+      setTimeout(function () { finish(false, 0); }, 2500);
+      a.src = url;
+    });
+  }
+  function prefetch(i) {
+    // 音がある文は先に読み込んでおき、再生のときに読み直さない。
+    if (i < 0 || i >= urls.length || prefetched[i]) return;
+    var a = new Audio();
+    a.preload = 'auto';
+    a.onloadedmetadata = function () {
+      ready[i] = true;
+      durations[i] = a.duration || 0;
+      render();
+    };
+    a.onerror = function () { if (prefetched[i] === a) prefetched[i] = null; };
+    a.src = urls[i];
+    a.load();
+    prefetched[i] = a;
+  }
+  async function waitReady(i) {
+    if (ready[i]) return true;
+    if (prefetched[i] && prefetched[i].readyState >= 2) {
+      ready[i] = true; return true;
+    }
+    if (embeddedUrls) { ready[i] = true; prefetch(i); return true; }
+    var statusUrl = urls[i].replace(/[.]cache([?])/, '.status.cache$1');
+    for (var t = 0; t < 240; t++) {
+      if (!playing) return false;
+      var r = await probe(statusUrl + '&probe=' + Date.now());
+      if (r.ok) { ready[i] = true; prefetch(i); return true; }
+      await new Promise(function (res) { setTimeout(res, 500); });
+    }
+    return false;
+  }
+  async function playFrom(i) {
+    pressed = true;
+    idx = i;
+    finished = false;
+    playing = true;
+    signal();
+    while (idx < urls.length) {
+      if (!playing) { render(); return; }
+      waiting = true; render();
+      // 先読みした音があれば、状態を聞き直さずそのまま鳴らす。
+      var ok = prefetched[idx] ? true : await waitReady(idx);
+      if (!playing) { waiting = false; render(); return; }
+      if (!ok) { playing = false; waiting = false; render(); return; }
+      waiting = false;
+      prefetch(idx + 1);
+      var done = await new Promise(function (resolve) {
+        audio = prefetched[idx] || new Audio(urls[idx]);
+        prefetched[idx] = null;
+        audio.currentTime = 0;
+        audio.onloadedmetadata = function () {
+          durations[idx] = audio.duration || 0; render();
+        };
+        audio.ontimeupdate = render;
+        audio.onended = function () { resolve(true); };
+        audio.onerror = function () { resolve(false); };
+        audio.onplaying = function () { sounding = true; render(); };
+        audio.play().then(function () { render(); },
+          function () { resolve(false); });
+      });
+      audio = null;
+      sounding = false;
+      if (!playing) { render(); return; }
+      if (!done && !ready[idx]) {
+        // 先読みが空振りだったら、生成完了を待ってもう一度。
+        waiting = true; render();
+        if (await waitReady(idx)) continue;
+      }
+      if (!done) { playing = false; render(); return; }
+      idx += 1;
+      render();
+    }
+    playing = false;
+    finished = true;
+    idx = Math.max(0, urls.length - 1);
+    render();
+  }
+  btn.onclick = function () {
+    if (playing) {
+      playing = false;
+      waiting = false;
+      sounding = false;
+      if (audio) audio.pause();
+      render();
+      return;
+    }
+    if (finished || !audio) { playFrom(finished ? 0 : idx); return; }
+    playing = true;
+    audio.play();
+    render();
+  };
+  // 音がある文は先に読み込んでおく（合図は投げない）。
+  // 再生のつなぎで読み直さず、そのまま鳴らす。
+  urls.forEach(function (url, i) { prefetch(i); });
+  render();
+  if (STATE && STATE.auto !== false && urls.length) { playFrom(0); pressed = false; }
+})();
+</script>

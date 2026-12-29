@@ -1,0 +1,80 @@
+diff --git a/src/sampler.cpp b/src/sampler.cpp
+index edddbde..e628d64 100644
+--- a/src/sampler.cpp
++++ b/src/sampler.cpp
+@@ -317,10 +317,37 @@ std::vector<float> Sampler::sample(const Dit::Prepared & p, std::vector<float> x
+     if (g.truncation) {
+         for (float & v : x) v = v * *g.truncation;
+     }
++    // Nazo step cache (ported from src-nazo8): IRODORI_STEP_CACHE selects which steps reuse the
++    // previous step's guided velocity instead of running the DiT, or linearly extrapolate it
++    // from the last two computed velocities (suffix x).
++    //   half:  skip even steps from 8 (8,10,12 of 14)   more: skip even steps from 6
++    //   all:   skip every even step from 2               halfx/morex: same skips, extrapolated
++    const char * cache_env = std::getenv("IRODORI_STEP_CACHE");
++    const std::string cache_mode = cache_env ? cache_env : "";
++    const bool extrapolate = !cache_mode.empty() && cache_mode.back() == 'x';
++    const int skip_from = cache_mode.rfind("half", 0) == 0 ? 8 : cache_mode.rfind("more", 0) == 0 ? 6
++                          : cache_mode.rfind("all", 0) == 0  ? 2
++                                                             : -1;
++    std::vector<float> prev_v, prev2_v;
++    int prev_i = -1, prev2_i = -1;
+     for (int i = 0; i < steps; i++) {
+         if (cancelled && cancelled()) return {};
+         const float next = sampler_time(config_, steps, g.sway, i + 1);
+-        const std::vector<float> v = velocity_at(p, x, frames, first, t, next, i, g, tags, nullptr);
++        std::vector<float> v;
++        const bool reuse = skip_from >= 0 && i >= skip_from && i % 2 == 0 && i + 1 < steps && !prev_v.empty();
++        if (reuse && extrapolate && !prev2_v.empty() && prev_i > prev2_i) {
++            const float ratio = (float) (i - prev_i) / (float) (prev_i - prev2_i);
++            v.resize(prev_v.size());
++            for (size_t j = 0; j < v.size(); j++) v[j] = prev_v[j] + (prev_v[j] - prev2_v[j]) * ratio;
++        } else if (reuse) {
++            v = prev_v;
++        } else {
++            v = velocity_at(p, x, frames, first, t, next, i, g, tags, nullptr);
++            prev2_v = std::move(prev_v);
++            prev2_i = prev_i;
++            prev_v = v;
++            prev_i = i;
++        }
+         const float dt = next - t;
+         for (size_t j = 0; j < x.size(); j++) x[j] = x[j] + v[j] * dt;
+         t = next;
+diff --git a/src/synthesizer.cpp b/src/synthesizer.cpp
+index 30bc1cb..cf341eb 100644
+--- a/src/synthesizer.cpp
++++ b/src/synthesizer.cpp
+@@ -269,26 +269,28 @@ Synthesizer::Result Synthesizer::synthesize(const Request & r, const Voice & voi
+         c.untagged_tokens = (int64_t) u.size();
+     }
+     // A caption is tokenized as it is written, after <s>, as the runtime's caption tokenizer takes it.
++    // Nazo: use the caption/style caches in normal mode too, not only low-memory;
++    // repeated instructions then skip tokenizing and encoding. Same values.
+     if (!caption.empty()) {
+-        if (const CachedCondition * cached = low_memory_ ? caption_cache_.find(caption) : nullptr) {
++        if (const CachedCondition * cached = caption_cache_.find(caption)) {
+             c.caption = cached->state;
+             c.caption_tokens = cached->tokens;
+         } else {
+             const std::vector<int32_t> ids_c = text_.ids(caption, caption_max_tokens_, "the voice caption", "voice_caption");
+             c.caption = text_.encode(ids_c, Condition::Caption);
+             c.caption_tokens = (int64_t) ids_c.size();
+-            if (low_memory_) caption_cache_.put(caption, {c.caption, c.caption_tokens});
++            caption_cache_.put(caption, {c.caption, c.caption_tokens});
+         }
+     }
+     if (!style.empty()) {
+-        if (const CachedCondition * cached = low_memory_ ? style_cache_.find(style) : nullptr) {
++        if (const CachedCondition * cached = style_cache_.find(style)) {
+             c.style = cached->state;
+             c.style_tokens = cached->tokens;
+         } else {
+             const std::vector<int32_t> ids_s = text_.ids(style, style_max_tokens_, "the style caption", "instructions");
+             c.style = text_.encode(ids_s, Condition::Style);
+             c.style_tokens = (int64_t) ids_s.size();
+-            if (low_memory_) style_cache_.put(style, {c.style, c.style_tokens});
++            style_cache_.put(style, {c.style, c.style_tokens});
+         }
+     }
+     if (low_memory_) trim_memory();
