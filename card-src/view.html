@@ -1690,7 +1690,7 @@
       '<a class="save-action" download="muse-voice.mp3" draggable="true">右クリックで保存</a>' +
       '<button class="save-action save-close" type="button">閉じる</button>';
     card.appendChild(menu);
-    var shareBtn = menu.children[0], link = menu.children[1], closeBtn = menu.children[2], saveUrl = '', saveName = 'muse-voice.mp3', saveBlobCache = null;
+    var shareBtn = menu.children[0], link = menu.children[1], closeBtn = menu.children[2], saveUrl = '', saveName = 'muse-voice.mp3', saveBlobCache = null, opening = false;
     function stampName() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
       return 'muse-voice-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.mp3'; }
     function clearMenu() {
@@ -1698,39 +1698,46 @@
       link.textContent = '右クリックで保存';
       closeBtn.textContent = '閉じる';
       if (saveUrl) { URL.revokeObjectURL(saveUrl); saveUrl = ''; }
+      saveBlobCache = null;
       link.removeAttribute('href');
     }
     async function openMenu() {
-      var urls = saveUrls();
-      var blob = null;
-      if (urls) blob = saveBlob(urls);
-      else if (window.__mouthUrls) {
-        // ストリームで生成した分は外の置き場から取ってきて繋ぐ
-        var streamUrls = window.__mouthUrls(speakerId, speakMode);
-        if (!streamUrls.length) return;
-        try {
-          var parts = [];
-          for (var i = 0; i < streamUrls.length; i++) {
-            var res = await fetch(streamUrls[i]);
-            // 生成が終わっていない文は保存しない（途中までの音を掴まない）
-            if (!res.ok || res.headers.get('X-Mouth-State') !== 'complete') {
-              var meta = document.getElementById('st-meta');
-              if (meta) meta.textContent = '生成中…終わったら保存できるよ';
-              return;
+      if (webSpeechVoice || opening) return;
+      opening = true;
+      try {
+        var urls = saveUrls();
+        var blob = null;
+        if (urls) blob = saveBlob(urls);
+        else if (window.__mouthUrls) {
+          // ストリームで生成した分は外の置き場から取ってきて繋ぐ
+          var streamUrls = window.__mouthUrls(speakerId, speakMode);
+          if (!streamUrls.length) return;
+          try {
+            var parts = [];
+            for (var i = 0; i < streamUrls.length; i++) {
+              var res = await fetch(streamUrls[i]);
+              // 生成が終わっていない文は保存しない（途中までの音を掴まない）
+              if (!res.ok || res.headers.get('X-Mouth-State') !== 'complete') {
+                var meta = document.getElementById('st-meta');
+                if (meta) meta.textContent = (res.status === 404) ? '再生して生成が終わったら保存できるよ' : '生成中…終わったら保存できるよ';
+                return;
+              }
+              parts.push(await res.arrayBuffer());
             }
-            parts.push(await res.arrayBuffer());
-          }
-          blob = new Blob(parts, { type: 'audio/mpeg' });
-        } catch (e) { return; }
-      } else return;
-      clearMenu();
-      saveBlobCache = blob;
-      saveName = stampName(); link.download = saveName;
-      var phone = isPhone(blob);
-      if (!phone) { saveUrl = URL.createObjectURL(blob); link.href = saveUrl; }
-      shareBtn.style.display = phone ? '' : 'none';
-      link.style.display = phone ? 'none' : '';
-      menu.style.display = 'flex';
+            blob = new Blob(parts, { type: 'audio/mpeg' });
+          } catch (e) { return; }
+        } else return;
+        clearMenu();
+        saveBlobCache = blob;
+        saveName = stampName(); link.download = saveName;
+        var phone = isPhone(blob);
+        if (!phone) { saveUrl = URL.createObjectURL(blob); link.href = saveUrl; }
+        shareBtn.style.display = phone ? '' : 'none';
+        link.style.display = phone ? 'none' : '';
+        menu.style.display = 'flex';
+      } finally {
+        opening = false;
+      }
     }
     closeBtn.onclick = function () { menu.style.display = 'none'; clearMenu(); };
     shareBtn.onclick = async function () {
