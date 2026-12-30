@@ -21,6 +21,10 @@
     var urls = byMode[targetMode] || [];
     return urls[idx] || null;
   }
+  window.__mouthUrls = function (sid, targetMode) {
+    var byMode = AUDIO_INDEX[String(sid)] || {};
+    return (byMode[targetMode] || []).slice();
+  };
   function mouthFirstUrl() {
     return mouthUrl(PREPARED.speakerId, PREPARED.mode, 0) || '';
   }
@@ -59,7 +63,7 @@
       a.preload = 'metadata';
       a.onloadedmetadata = function () { finish(true); };
       a.onerror = function () { finish(false); };
-      setTimeout(function () { finish(false); }, 2500);
+      setTimeout(function () { finish(false); }, 5000);
       a.src = url + '&probe=' + Date.now();
     });
   }
@@ -68,7 +72,14 @@
   window.__mouthProbeStream = function () {
     var first = mouthFirstUrl();
     if (!first) return Promise.resolve(false);
-    return probeAudio(first.replace(/\.cache([?])/, '.status.cache$1'));
+    var status = first.replace(/\.cache([?])/, '.status.cache$1');
+    // 一度の失敗で遮断と確定しない。状態口で2回、だめなら音そのもので試す。
+    return probeAudio(status).then(function (ok) {
+      if (ok) return true;
+      return probeAudio(status).then(function (ok2) {
+        return ok2 || probeAudio(first);
+      });
+    });
   };
   async function waitForSentence(url, tries) {
     // 文の状態口だけを聞く。complete になってから音を取りに行く。

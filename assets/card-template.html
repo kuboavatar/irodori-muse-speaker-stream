@@ -268,6 +268,10 @@
     var urls = byMode[targetMode] || [];
     return urls[idx] || null;
   }
+  window.__mouthUrls = function (sid, targetMode) {
+    var byMode = AUDIO_INDEX[String(sid)] || {};
+    return (byMode[targetMode] || []).slice();
+  };
   function mouthFirstUrl() {
     return mouthUrl(PREPARED.speakerId, PREPARED.mode, 0) || '';
   }
@@ -306,7 +310,7 @@
       a.preload = 'metadata';
       a.onloadedmetadata = function () { finish(true); };
       a.onerror = function () { finish(false); };
-      setTimeout(function () { finish(false); }, 2500);
+      setTimeout(function () { finish(false); }, 5000);
       a.src = url + '&probe=' + Date.now();
     });
   }
@@ -315,7 +319,14 @@
   window.__mouthProbeStream = function () {
     var first = mouthFirstUrl();
     if (!first) return Promise.resolve(false);
-    return probeAudio(first.replace(/\.cache([?])/, '.status.cache$1'));
+    var status = first.replace(/\.cache([?])/, '.status.cache$1');
+    // 一度の失敗で遮断と確定しない。状態口で2回、だめなら音そのもので試す。
+    return probeAudio(status).then(function (ok) {
+      if (ok) return true;
+      return probeAudio(status).then(function (ok2) {
+        return ok2 || probeAudio(first);
+      });
+    });
   };
   async function waitForSentence(url, tries) {
     // 文の状態口だけを聞く。complete になってから音を取りに行く。
@@ -1817,6 +1828,126 @@
   const _nb = $('next-chunk-btn'); if (_nb) _nb.onclick = () => goChunk(1);
 
   // 音が無い話者への印は外した（全部再生できるため）。
+  // 保存メニュー: シンプルUIは秒数タップ、他スキンは保存ボタン。今の話者・モードの埋め込み音声を保存する
+  (function () {
+    function saveUrls() {
+      if (window.__embeddedAudio) {
+        var emb = window.__embeddedAudio;
+        if (String(emb.speakerId) !== String(speakerId)) return null;
+        var list = emb[speakMode] || [];
+        return list.length && list.every(Boolean) ? list : null;
+      }
+      var data = window.__mpData && window.__mpData[speakMode];
+      var cache = window.__mpCache && window.__mpCache[String(speakerId)];
+      if (!data || !cache) return null;
+      var urls = data.chunks.map(function (c) { return cache[c]; });
+      return urls.length && urls.every(Boolean) ? urls : null;
+    }
+    function saveBlob(urls) {
+      var parts = urls.map(function (u) {
+        var b = atob(u.split(',')[1] || ''), a = new Uint8Array(b.length);
+        for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+        return a;
+      });
+      return new Blob(parts, { type: 'audio/mpeg' });
+    }
+    function isPhone(blob) {
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+      if (!ios || !coarse || !navigator.canShare) return false;
+      try { return navigator.canShare({ files: [new File([blob], 'muse-voice.mp3', { type: 'audio/mpeg' })] }); }
+      catch (e) { return false; }
+    }
+    var card = document.querySelector('.card');
+    if (!card) return;
+    var style = document.createElement('style');
+    style.textContent = '.card{position:relative}' +
+      '.save-menu{display:none;position:absolute;inset:4px;z-index:30;flex-direction:row;align-items:center;justify-content:center;gap:10px;background:#ffffff;color:#111;border:1px solid #d4d4d8;border-radius:12px;padding:6px 10px}' +
+      '.save-menu .save-action{flex:0 0 auto;min-width:132px;white-space:nowrap;padding:9px 12px;border:1px solid #d4d4d8;border-radius:9px;background:transparent;color:inherit;font-size:15px;text-align:center;text-decoration:none;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+      '.save-menu .save-close{min-width:76px}' +
+      '.sm-time{cursor:pointer}' +
+      '@media (prefers-color-scheme: dark){.save-menu{background:#26262a;color:#f2f2f5;border-color:#4a4a52}.save-menu .save-action{border-color:#4a4a52}}' +
+      'html[data-theme="dark"] .save-menu{background:#26262a;color:#f2f2f5;border-color:#4a4a52}' +
+      'html[data-theme="dark"] .save-menu .save-action{border-color:#4a4a52}' +
+      'html[data-theme="light"] .save-menu{background:#ffffff;color:#111;border-color:#d4d4d8}';
+    document.head.appendChild(style);
+    var menu = document.createElement('div');
+    menu.className = 'save-menu';
+    menu.innerHTML = '<button class="save-action" type="button">ダウンロード</button>' +
+      '<a class="save-action" download="muse-voice.mp3" draggable="true">右クリックで保存</a>' +
+      '<button class="save-action save-close" type="button">閉じる</button>';
+    card.appendChild(menu);
+    var shareBtn = menu.children[0], link = menu.children[1], closeBtn = menu.children[2], saveUrl = '', saveName = 'muse-voice.mp3', saveBlobCache = null;
+    function stampName() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+      return 'muse-voice-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.mp3'; }
+    function clearMenu() {
+      shareBtn.textContent = 'ダウンロード';
+      link.textContent = '右クリックで保存';
+      closeBtn.textContent = '閉じる';
+      if (saveUrl) { URL.revokeObjectURL(saveUrl); saveUrl = ''; }
+      link.removeAttribute('href');
+    }
+    async function openMenu() {
+      var urls = saveUrls();
+      var blob = null;
+      if (urls) blob = saveBlob(urls);
+      else if (window.__mouthUrls) {
+        // ストリームで生成した分は外の置き場から取ってきて繋ぐ
+        var streamUrls = window.__mouthUrls(speakerId, speakMode);
+        if (!streamUrls.length) return;
+        try {
+          var parts = [];
+          for (var i = 0; i < streamUrls.length; i++) {
+            var res = await fetch(streamUrls[i]);
+            // 生成が終わっていない文は保存しない（途中までの音を掴まない）
+            if (!res.ok || res.headers.get('X-Mouth-State') !== 'complete') {
+              var meta = document.getElementById('st-meta');
+              if (meta) meta.textContent = '生成中…終わったら保存できるよ';
+              return;
+            }
+            parts.push(await res.arrayBuffer());
+          }
+          blob = new Blob(parts, { type: 'audio/mpeg' });
+        } catch (e) { return; }
+      } else return;
+      clearMenu();
+      saveBlobCache = blob;
+      saveName = stampName(); link.download = saveName;
+      var phone = isPhone(blob);
+      if (!phone) { saveUrl = URL.createObjectURL(blob); link.href = saveUrl; }
+      shareBtn.style.display = phone ? '' : 'none';
+      link.style.display = phone ? 'none' : '';
+      menu.style.display = 'flex';
+    }
+    closeBtn.onclick = function () { menu.style.display = 'none'; clearMenu(); };
+    shareBtn.onclick = async function () {
+      try {
+        if (!saveBlobCache) throw new Error('no audio');
+        await navigator.share({ files: [new File([saveBlobCache], saveName, { type: 'audio/mpeg' })] });
+        shareBtn.textContent = '保存済み';
+      } catch (e) { shareBtn.textContent = (e && e.name === 'AbortError') ? 'ダウンロード' : '保存失敗'; }
+    };
+    link.addEventListener('dragstart', function (ev) {
+      try {
+        ev.dataTransfer.setData('DownloadURL', 'audio/mpeg:' + saveName + ':' + link.href);
+        ev.dataTransfer.setData('text/uri-list', link.href);
+      } catch (e) {}
+    });
+    var skinBtn = $('skin-btn');
+    if (skinBtn && !$('save-btn')) {
+      var saveBtn = document.createElement('button');
+      saveBtn.className = 'chip-btn';
+      saveBtn.id = 'save-btn';
+      saveBtn.title = '今の話者・モードの音声を保存';
+      saveBtn.textContent = '💾';
+      saveBtn.style.padding = '4px 6px';
+      skinBtn.parentNode.insertBefore(saveBtn, skinBtn);
+      saveBtn.onclick = openMenu;
+    }
+    var smTime = document.querySelector('.sm-time');
+    if (smTime) { smTime.title = 'タップで保存'; smTime.onclick = function (ev) { ev.stopPropagation(); openMenu(); }; }
+  })();
 })();
 </script>
 </div>

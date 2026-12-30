@@ -110,7 +110,7 @@ def to_mp3(speaker, chunk, bitrate, chat, voice=None):
     # 生成音の無音（頭約150ms・末尾約255ms）が自動間隔に直列で
     # 重なると、聞こえる間が長くなる。
     # 詰めた版は名前を分け、詰める前のキャッシュと混ぜない。
-    mp3 = wav.with_name(wav.stem + f".mouth{bitrate}t.mp3")
+    mp3 = wav.with_name(wav.stem + f".mouth{bitrate}ti.mp3")
     if not mp3.exists():
         trim = ("silenceremove=start_periods=1:start_threshold=-45dB:"
                 "start_silence=0.05,areverse,"
@@ -122,7 +122,8 @@ def to_mp3(speaker, chunk, bitrate, chat, voice=None):
         try:
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav),
                             "-af", trim, "-ac", "1", "-codec:a", "libmp3lame",
-                            "-b:a", f"{bitrate}k", str(tmp)], check=True)
+                            "-b:a", f"{bitrate}k", "-write_id3v1", "0",
+                            "-id3v2_version", "0", str(tmp)], check=True)
             tmp.replace(mp3)
         finally:
             tmp.unlink(missing_ok=True)

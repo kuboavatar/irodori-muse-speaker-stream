@@ -23,7 +23,10 @@ const MODES = new Set(["full", "summary"]);
 const MAX_CHUNK_BYTES = 64 * 1024;
 
 function noStoreHeaders(extra = {}) {
-  return { "Cache-Control": "no-store", ...extra };
+  // カードから音の実物を取り出して保存できるよう、読み取り許可の印を付ける。
+  // 住所には聞く合言葉が要るので、印だけでは読めない。
+  return { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*",
+    "Access-Control-Expose-Headers": "X-Mouth-State", ...extra };
 }
 
 function forbidden() {
